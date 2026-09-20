@@ -1,43 +1,95 @@
-# mokanta_prototype
-web based karaoke project (prototype). for learning purposes.
+# Mokanta Prototype
 
+A web-based karaoke system prototype built with Django. This project is intended for learning purposes and experimentation with MIDI playback, synchronized lyrics, WebSockets, and audio generation.
 
+## Features
+
+- MIDI file playback
+- Real-time lyrics synchronization
+- WebSocket-based live lyric updates
+- REST API for playback controls
+- FluidSynth audio rendering
+- Simple karaoke player interface
+
+## Project Structure
+
+```text
 mokanta/
 ├── manage.py
-├── karaoke_player/           # Main project settings
+├── karaoke_player/              # Main project configuration
 │   ├── __init__.py
-│   ├── settings.py           # Django + FluidSynth config
-│   ├── urls.py               # Route definitions
+│   ├── settings.py              # Django + FluidSynth settings
+│   ├── urls.py                  # Main URL routing
 │   ├── wsgi.py
-│   └── asgi.py               # For WebSocket lyrics sync
+│   └── asgi.py                  # ASGI configuration for WebSockets
 │
-├── midi_app/                 # Core app for MIDI handling
+├── midi_app/                    # Core MIDI processing application
 │   ├── __init__.py
-│   ├── models.py             # Song metadata, lyrics, etc.
-│   ├── views.py              # Upload, play, stop endpoints
+│   ├── models.py                # Song metadata, lyrics, and data models
+│   ├── views.py                 # Upload and playback endpoints
 │   ├── urls.py
 │   ├── services/
-│   │   ├── midi_parser.py    # Parse MIDI + lyrics meta events
-│   │   ├── audio_engine.py   # FluidSynth audio generation
-│   │   └── lyrics_sync.py    # Lyrics timing + WebSocket push
+│   │   ├── midi_parser.py       # MIDI and lyric event parsing
+│   │   ├── audio_engine.py      # Audio generation using FluidSynth
+│   │   └── lyrics_sync.py       # Lyrics timing and synchronization
+│   │
 │   ├── templates/
-│   │   └── player.html       # Frontend UI (lyrics + controls)
+│   │   └── player.html          # Karaoke player UI
+│   │
 │   ├── static/
 │   │   ├── css/
 │   │   ├── js/
 │   │   └── images/
+│   │
 │   └── admin.py
 │
-├── api/                      # REST endpoints for playback control
+├── api/                         # Playback control REST API
 │   ├── __init__.py
-│   ├── views.py              # JSON responses for play/pause/stop
+│   ├── views.py                 # Play, pause, stop, and status endpoints
 │   ├── urls.py
 │   └── serializers.py
 │
-├── websocket_app/            # Real-time lyrics sync
-│   ├── consumers.py          # Handles lyrics WebSocket events
+├── websocket_app/               # Real-time lyric synchronization
+│   ├── consumers.py             # WebSocket event handlers
 │   ├── routing.py
 │   └── __init__.py
 │
-├── requirements.txt          # Dependencies (Django, mido, fluidsynth)
+├── requirements.txt             # Project dependencies
 └── README.md
+```
+
+## Technology Stack
+
+- Python
+- Django
+- Django Channels
+- WebSockets
+- MIDI (Mido)
+- FluidSynth
+- HTML, CSS, JavaScript
+
+## Installation
+
+```bash
+git clone https://github.com/yourusername/mokanta_prototype.git
+cd mokanta_prototype
+
+pip install -r requirements.txt
+
+python manage.py migrate
+python manage.py runserver
+```
+
+## Future Improvements
+
+- Playlist support
+- Song library management
+- Multiple SoundFont support
+- Pitch and tempo controls
+- User authentication
+- Karaoke scoring system
+- Mobile-friendly interface
+
+## Disclaimer
+
+This project is a prototype created for educational and learning purposes. It is not intended for production use.
