@@ -102,8 +102,9 @@ This project is a prototype created for educational and learning purposes. It is
 https://wolmartkaraokemidifiles.blogspot.com/
 
 
-## Download fluidsynth
-https://github.com/FluidSynth/fluidsynth/releases
+## Download fluidsynth (Official page: https://schristiancollins.com/generaluser.php)
+
+Download releases here: https://github.com/FluidSynth/fluidsynth/releases
 
 Extract mo yung fluidsynth.exe at ilagay sa isang folder (hal. C:\fluidsynth\bin).
 
