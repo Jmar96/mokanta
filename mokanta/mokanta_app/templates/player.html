@@ -22,6 +22,15 @@
             margin-top: 40px;
             font-size: 28px;
             line-height: 1.9;
+            height: 260px;           /* ~4 lines visible; adjust if font-size changes */
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;      /* so child .offsetTop is relative to this container */
+            scroll-behavior: smooth;
+            scrollbar-width: none;   /* Firefox: hide scrollbar */
+        }
+        #lyrics::-webkit-scrollbar {
+            display: none;           /* Chrome/Safari: hide scrollbar */
         }
 
         .line {
@@ -184,7 +193,10 @@
                             .forEach(el => el.classList.remove("active"));
                         const lineEl = document.getElementById("line-" + lineIndex);
                         lineEl.classList.add("active");
-                        lineEl.scrollIntoView({ behavior: "smooth", block: "center" });
+                        // Scroll the #lyrics box itself (not the whole page) so
+                        // finished lines scroll away and the active line settles
+                        // near the top of the 4-line window, revealing upcoming lines.
+                        lyricsDiv.scrollTo({ top: lineEl.offsetTop, behavior: "smooth" });
                     }
                 });
 
