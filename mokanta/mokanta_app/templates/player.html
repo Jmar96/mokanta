@@ -1,73 +1,207 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
+    <meta charset="UTF-8">
     <title>Mokanta Karaoke Player</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #111;
+            color: #eee;
+            text-align: center;
+            padding: 20px;
+        }
+
+        button {
+            margin: 4px;
+            padding: 6px 10px;
+        }
+
+        #lyrics {
+            margin-top: 40px;
+            font-size: 28px;
+            line-height: 1.9;
+        }
+
+        .line {
+            opacity: 0.35;
+            transition: opacity 0.25s;
+            margin: 6px 0;
+        }
+
+        .line.active {
+            opacity: 1;
+        }
+
+        /* each syllable is a stack of two spans: a dim base layer, and a
+       red "fill" layer clipped by width % to create the sweeping
+       karaoke highlight effect */
+        .syll {
+            position: relative;
+            display: inline-block;
+            white-space: pre;
+        }
+
+        .syll .base {
+            color: #999;
+        }
+
+        .syll .fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0%;
+            overflow: hidden;
+            white-space: pre;
+            color: #ff3b3b;
+        }
+    </style>
 </head>
 
 <body>
     <h1>Mokanta Karaoke Player</h1>
     <audio id="player" controls></audio>
 
-    <!-- Sample button to trigger playback -->
-    <!-- <button onclick="playSong('')">Template</button> -->
-    <button onclick="playSong('Maroon 5 - Animals.kar')">Play Animals</button>
-    <button onclick="playSong('Gimme Gimme Gimme - Abba.mid')">Play Gimme Gimme Gimme - Abba with lyrics</button>
-    <button onclick="playSong('Stay - Cueshe.mid')">Stay - Cueshe with lyrics</button>
-    <button onclick="playSong('Cueshe - 24 Hours.mid')">Cueshe - 24 Hours with lyrics</button>
-    <button onclick="playSong('Cueshe - Back To Me 1.mid')">Cueshe - Back To Me 1</button>
-    <button onclick="playSong('Cueshe - Back To Me 2.mid')">Cueshe - Back To Me 2</button>
+    <div>
+        <button onclick="playSong('Maroon 5 - Animals.kar')">Play Animals</button>
+        <button onclick="playSong('Gimme Gimme Gimme - Abba.mid')">Gimme Gimme Gimme - Abba</button>
+        <button onclick="playSong('Stay - Cueshe.mid')">Stay - Cueshe</button>
+        <button onclick="playSong('Cueshe - 24 Hours.mid')">Cueshe - 24 Hours</button>
+        <button onclick="playSong('Cueshe - Back To Me 1.mid')">Cueshe - Back To Me 1</button>
+        <button onclick="playSong('Cueshe - Back To Me 2.mid')">Cueshe - Back To Me 2</button>
+    </div>
 
     <div id="lyrics"></div>
+
     <script>
-        let lyricsData = [];
-        let currentIndex = -1;
+        const player = document.getElementById("player");
+        const lyricsDiv = document.getElementById("lyrics");
+
+        let lines = [];   // array of syllable-arrays: [{time, end, text, el}]
+        let rafId = null;
 
         async function playSong(filename) {
-            const response = await fetch("/api/play/" + filename + "/");
+            const response = await fetch("/api/play/" + encodeURIComponent(filename) + "/");
             const data = await response.json();
 
-            const player = document.getElementById("player");
             player.src = data.audio;
             player.play();
 
-            // render lyrics
-            const lyricsDiv = document.getElementById("lyrics");
-            lyricsDiv.innerHTML = "";
-            lyricsData = data.lyrics || [];
-            lyricsData.forEach((line, index) => {
-                const p = document.createElement("p");
-                p.textContent = line.text;
-                p.id = "lyric-" + index;
-                lyricsDiv.appendChild(p);
-            });
+            buildLyrics(data.lyrics || []);
         }
 
-        document.getElementById("player").addEventListener("timeupdate", () => {
-            const current = document.getElementById("player").currentTime * 1000; // ms
+        function buildLyrics(rawLyrics) {
+            lyricsDiv.innerHTML = "";
+            lines = [];
 
-            // hanapin ang kasalukuyang lyric index
-            let newIndex = -1;
-            for (let i = 0; i < lyricsData.length; i++) {
-                if (current >= lyricsData[i].time) {
-                    newIndex = i;
-                } else {
-                    break; // stop once lumampas na
+            // Group flat syllable events into lines using standard .kar
+            // markers: "/" = new line, "\\" = new paragraph/line, and any
+            // literal \r or \n also breaks the line.
+            let currentLine = [];
+            const pushLine = () => {
+                if (currentLine.length) lines.push(currentLine);
+                currentLine = [];
+            };
+
+            rawLyrics.forEach(ev => {
+                let text = (ev.text || "").replace(/\r/g, "\n");
+                if (text.startsWith("/") || text.startsWith("\\")) {
+                    pushLine();
+                    text = text.slice(1);
+                }
+                text.split("\n").forEach((part, i) => {
+                    if (i > 0) pushLine();
+                    if (part.length) currentLine.push({ time: ev.time, text: part });
+                });
+            });
+            pushLine();
+
+            // render DOM: base (dim) + fill (red, width-clipped) per syllable
+            lines.forEach((sylls, lineIndex) => {
+                const lineEl = document.createElement("div");
+                lineEl.className = "line";
+                lineEl.id = "line-" + lineIndex;
+
+                sylls.forEach(s => {
+                    const wrap = document.createElement("span");
+                    wrap.className = "syll";
+
+                    const base = document.createElement("span");
+                    base.className = "base";
+                    base.textContent = s.text;
+
+                    const fill = document.createElement("span");
+                    fill.className = "fill";
+                    fill.textContent = s.text;
+
+                    wrap.appendChild(base);
+                    wrap.appendChild(fill);
+                    lineEl.appendChild(wrap);
+
+                    s.el = fill;
+                });
+
+                lyricsDiv.appendChild(lineEl);
+            });
+
+            // each syllable "ends" when the next one starts (so its fill
+            // sweeps over exactly that duration); last syllable gets a
+            // small fixed tail
+            const flat = lines.flat();
+            flat.forEach((s, i) => {
+                s.end = (i + 1 < flat.length) ? flat[i + 1].time : s.time + 2000;
+            });
+
+            startSyncLoop();
+        }
+
+        function startSyncLoop() {
+            cancelAnimationFrame(rafId);
+            let activeLine = -1;
+
+            function tick() {
+                const nowMs = player.currentTime * 1000;
+
+                lines.forEach((sylls, lineIndex) => {
+                    let lineActive = false;
+
+                    sylls.forEach(s => {
+                        if (nowMs < s.time) {
+                            s.el.style.width = "0%";
+                        } else if (nowMs >= s.end) {
+                            s.el.style.width = "100%";
+                        } else {
+                            const pct = ((nowMs - s.time) / (s.end - s.time)) * 100;
+                            s.el.style.width = pct + "%";
+                            lineActive = true;
+                        }
+                    });
+
+                    if (lineActive && lineIndex !== activeLine) {
+                        activeLine = lineIndex;
+                        document.querySelectorAll(".line.active")
+                            .forEach(el => el.classList.remove("active"));
+                        const lineEl = document.getElementById("line-" + lineIndex);
+                        lineEl.classList.add("active");
+                        lineEl.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }
+                });
+
+                if (!player.paused && !player.ended) {
+                    rafId = requestAnimationFrame(tick);
                 }
             }
 
-            // kung nagbago ang index, update highlight
-            if (newIndex !== currentIndex) {
-                currentIndex = newIndex;
-                lyricsData.forEach((line, index) => {
-                    const el = document.getElementById("lyric-" + index);
-                    el.style.color = (index === currentIndex) ? "red" : "black";
-                });
-            }
-        });
+            player.addEventListener("play", () => {
+                cancelAnimationFrame(rafId);
+                rafId = requestAnimationFrame(tick);
+            });
+            player.addEventListener("pause", () => cancelAnimationFrame(rafId));
+
+            rafId = requestAnimationFrame(tick);
+        }
     </script>
-
-
 </body>
 
 </html>
