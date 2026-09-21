@@ -7,10 +7,11 @@
         async function playSong(filename) {
             const response = await fetch("/api/play/" + filename + "/");
             const data = await response.json();
-            document.getElementById("player").src = data.audio;  // /output.wav
+            document.getElementById("player").src = data.audio;  // /media/output.wav
             document.getElementById("player").play();
         }
     </script>
+
 
 </head>
 

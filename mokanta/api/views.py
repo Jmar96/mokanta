@@ -15,6 +15,8 @@ def play_song(request, filename):
     # serve via /media/output.wav
     audio_url = f"/media/{audio_file}"
 
+    print(f"file_path: {file_path}\naudio_url: {audio_url}")
+
     return JsonResponse({
         "status": "playing",
         "audio": audio_url,
