@@ -8,9 +8,9 @@ def parse_midi(file_path):
 
     for track in midi.tracks:
         for msg in track:
-            print(f"msg: {msg}")
+            # print(f"msg: {msg}")
             # Lyrics (kar files)
-            if msg.type == 'lyrics':
+            if msg.type in ['lyrics', 'text', 'marker']:
                 lyrics.append({'time': msg.time, 'text': msg.text})
             # Notes
             if msg.type in ['note_on', 'note_off']:
