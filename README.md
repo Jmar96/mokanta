@@ -93,3 +93,8 @@ python manage.py runserver
 ## Disclaimer
 
 This project is a prototype created for educational and learning purposes. It is not intended for production use.
+
+
+## MID/KAR Links
+
+https://wolmartkaraokemidifiles.blogspot.com/
