@@ -1,5 +1,36 @@
 # mokanta_app/services/midi_parser.py
+import re
 from mido import MidiFile
+
+# Matches an embedded URL (http/https or bare "www.something") — converter
+# watermarks almost always include one of these.
+_URL_RE = re.compile(r'https?://|www\.', re.IGNORECASE)
+
+# Known phrases used by common .kar converter tools/sites to stamp credit
+# lines into the lyric/text track. Add to this list as you run into more.
+_WATERMARK_KEYWORDS = (
+    'converted with',
+    'psruti',
+    'sunfly',
+    'karafun',
+    'midikaraoke',
+    'all rights reserved',
+    'copyright',
+)
+
+
+def _is_junk_text(text: str) -> bool:
+    """True if this text meta-event is a header/watermark/credit line,
+    not an actual sung lyric."""
+    # Common .kar convention: a text event starting with '@' is a header
+    # (title, copyright, IPI, etc), not a lyric.
+    if text.startswith('@'):
+        return True
+    if _URL_RE.search(text):
+        return True
+    lowered = text.lower()
+    return any(keyword in lowered for keyword in _WATERMARK_KEYWORDS)
+
 
 def parse_midi(file_path):
     midi = MidiFile(file_path)
@@ -22,9 +53,7 @@ def parse_midi(file_path):
         # either, so we accept both.
         if msg.type in ('lyrics', 'text') and getattr(msg, 'text', None):
             text = msg.text
-            # Common .kar convention: a text event starting with '@' at/near
-            # time 0 is a header (title, copyright, IPI, etc), not a lyric.
-            if text.startswith('@'):
+            if _is_junk_text(text):
                 continue
             lyrics.append({'time': round(elapsed_ms), 'text': text})
 
