@@ -5,7 +5,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
-def play_midi(file_path, soundfont=None, output="output.wav"):
+def play_midi(file_path, soundfont=None, output="media/output.wav"):
     """
     Convert MIDI to audio using FluidSynth.
     """
@@ -17,12 +17,17 @@ def play_midi(file_path, soundfont=None, output="output.wav"):
     if not os.path.exists(soundfont):
         raise FileNotFoundError(f"SoundFont file not found at {soundfont}")
 
+    # save output.wav inside media/
+    output_path = BASE_DIR / "media" / output
+
+    print(f"output_path: {output_path}\noutput_path.name: {output_path.name}")
+
     cmd = [
         fluidsynth_exe,
         "-F", str(output),      # WAV output file first
         "-ni", str(soundfont),  # SoundFont
         str(file_path)          # MIDI/KAR file
     ]
-    
+
     subprocess.run(cmd, check=True)
-    return output
+    return str(output_path.name)   # return filename only
