@@ -18,14 +18,40 @@
             padding: 6px 10px;
         }
 
+        .stage {
+            position: relative;
+            width: 750px;
+            max-width: 100%;
+            aspect-ratio: 4 / 3;
+            margin: 40px auto 0;
+            overflow: hidden;
+            border-radius: 8px;
+            background: #000;
+        }
+
+        #bg-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
         #lyrics {
-            margin-top: 40px;
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 2;
+            box-sizing: border-box;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.55);   /* lower this alpha to reveal more video */
             font-size: 28px;
             line-height: 1.9;
-            height: 260px;           /* ~4 lines visible; adjust if font-size changes */
+            height: 250px;           /* ~4 lines visible; adjust if font-size changes */
             overflow-y: auto;
             overflow-x: hidden;
-            position: relative;      /* so child .offsetTop is relative to this container */
             scroll-behavior: smooth;
             scrollbar-width: none;   /* Firefox: hide scrollbar */
         }
@@ -69,19 +95,26 @@
 </head>
 
 <body>
-    <h1>Mokanta Karaoke Player</h1>
-    <audio id="player" controls></audio>
+    <div class="main_content">
+        <h1>Mokanta Karaoke Player</h1>
 
-    <div>
-        <button onclick="playSong('Maroon 5 - Animals.kar')">Play Animals</button>
-        <button onclick="playSong('Abba - Gimme! Gimme! Gimme!.mid')">Gimme Gimme Gimme - Abba</button>
-        <button onclick="playSong('Cueshe - Stay 1.kar')">Stay - Cueshe</button>
-        <button onclick="playSong('Cueshe - 24 Hours.mid')">Cueshe - 24 Hours</button>
-        <button onclick="playSong('Cueshe - Back To Me 1.mid')">Cueshe - Back To Me 1</button>
-        <button onclick="playSong('Cueshe - Back To Me 2.mid')">Cueshe - Back To Me 2</button>
+        <div class="stage">
+            <video id="bg-video" src="/static/videos/21909_3d_hd_00.mp4" autoplay muted loop playsinline></video>
+            <div id="lyrics"></div>
+        </div>
+
+        <audio id="player" controls></audio>
+    
+        <div>
+            <button onclick="playSong('Maroon 5 - Animals.kar')">Play Animals</button>
+            <button onclick="playSong('Abba - Gimme! Gimme! Gimme!.mid')">Gimme Gimme Gimme - Abba</button>
+            <button onclick="playSong('Cueshe - Stay 1.kar')">Stay - Cueshe</button>
+            <button onclick="playSong('Cueshe - 24 Hours.mid')">Cueshe - 24 Hours</button>
+            <button onclick="playSong('Cueshe - Back To Me 1.mid')">Cueshe - Back To Me 1</button>
+            <button onclick="playSong('Cueshe - Back To Me 2.mid')">Cueshe - Back To Me 2</button>
+        </div>
+    
     </div>
-
-    <div id="lyrics"></div>
 
     <script>
         const player = document.getElementById("player");
