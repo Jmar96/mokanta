@@ -12,15 +12,17 @@ def play_midi(file_path, soundfont=None, output="output.wav"):
     if soundfont is None:
         soundfont = BASE_DIR / "mokanta_app" / "services" / "GeneralUser-GS.sf2"
 
+    fluidsynth_exe = r"D:\Program Files\fluidsynth\fluidsynth-v2.6.1-win10-x64-cpp11\bin\fluidsynth.exe"  # full path dito bro
+
     if not os.path.exists(soundfont):
         raise FileNotFoundError(f"SoundFont file not found at {soundfont}")
 
     cmd = [
-        "fluidsynth",
-        "-ni", str(soundfont),
-        str(file_path),
-        "-F", output,
-        "-r", "44100"
+        fluidsynth_exe,
+        "-F", str(output),      # WAV output file first
+        "-ni", str(soundfont),  # SoundFont
+        str(file_path)          # MIDI/KAR file
     ]
+    
     subprocess.run(cmd, check=True)
     return output

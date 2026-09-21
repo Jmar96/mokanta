@@ -117,3 +117,4 @@ Test sa command line
 ```
 fluidsynth --version
 ```
+i-update ang fluidsynth_exe path variable sa audio_engine.py
