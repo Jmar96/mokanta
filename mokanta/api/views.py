@@ -6,14 +6,12 @@ import os
 from django.conf import settings
 
 def play_song(request, filename):
-    # tamang path: audio_files/<filename>
-    file_path = os.path.join(settings.MEDIA_ROOT, filename)
-
+    file_path = os.path.join(settings.MEDIA_ROOT, "..", "audio_files", filename)
     parsed = parse_midi(file_path)
     audio_file = play_midi(file_path)  # returns "output.wav"
 
-    # serve via /media/output.wav
-    audio_url = f"/media/{audio_file}"
+    # Use MEDIA_URL para browser-friendly
+    audio_url = settings.MEDIA_URL + audio_file   # /media/output.wav
 
     print(f"file_path: {file_path}\naudio_url: {audio_url}")
 
