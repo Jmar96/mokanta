@@ -2,7 +2,7 @@
 import subprocess
 import os
 
-def play_midi(file_path, soundfont="default.sf2", output="output.wav"):
+def play_midi(file_path, soundfont="GeneralUser-GS.sf2", output="output.wav"):
     """
     Convert MIDI to audio using FluidSynth.
     soundfont: path to .sf2 file (SoundFont)
