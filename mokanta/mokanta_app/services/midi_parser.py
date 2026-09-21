@@ -1,4 +1,4 @@
-# midi_app/services/midi_parser.py
+# mokanta_app/services/midi_parser.py
 from mido import MidiFile
 
 def parse_midi(file_path):
@@ -8,10 +8,10 @@ def parse_midi(file_path):
 
     for track in midi.tracks:
         for msg in track:
-            # Collect lyrics (for .kar files)
+            # Lyrics (kar files)
             if msg.type == 'lyrics':
                 lyrics.append({'time': msg.time, 'text': msg.text})
-            # Collect note events
+            # Notes
             if msg.type in ['note_on', 'note_off']:
                 events.append({
                     'time': msg.time,

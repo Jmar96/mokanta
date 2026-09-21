@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mokanta Karaoke Player</title>
+    <script>
+        const socket = new WebSocket("ws://" + window.location.host + "/ws/lyrics/");
+        socket.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+            document.getElementById("lyrics").innerText = data.lyrics;
+        };
+    </script>
+</head>
+<body>
+    <h1>Mokanta Karaoke Player</h1>
+    <audio id="player" controls></audio>
+    <div id="lyrics" style="font-size: 24px; margin-top: 20px;"></div>
+</body>
+</html>
