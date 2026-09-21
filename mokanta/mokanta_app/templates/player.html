@@ -3,28 +3,6 @@
 
 <head>
     <title>Mokanta Karaoke Player</title>
-    <script>
-        async function playSong(filename) {
-            const response = await fetch("/api/play/" + filename + "/");
-            const data = await response.json();
-            document.getElementById("player").src = data.audio;
-            document.getElementById("player").play();
-
-            // show lyrics
-            const lyricsDiv = document.getElementById("lyrics");
-            lyricsDiv.innerHTML = "";
-            if (data.lyrics) {
-                data.lyrics.forEach(line => {
-                    const p = document.createElement("p");
-                    p.textContent = line.text;
-                    lyricsDiv.appendChild(p);
-                });
-            }
-        }
-    </script>
-
-
-
 </head>
 
 <body>
@@ -32,11 +10,64 @@
     <audio id="player" controls></audio>
 
     <!-- Sample button to trigger playback -->
+    <!-- <button onclick="playSong('')">Template</button> -->
     <button onclick="playSong('Maroon 5 - Animals.kar')">Play Animals</button>
-    <button onclick="playSong('Gimme Gimme Gimme - Abba.mid')">Play Gimme Gimme Gimme - Abba</button>
-    <button onclick="playSong('Stay - Cueshe.mid')">Stay - Cueshe</button>
+    <button onclick="playSong('Gimme Gimme Gimme - Abba.mid')">Play Gimme Gimme Gimme - Abba with lyrics</button>
+    <button onclick="playSong('Stay - Cueshe.mid')">Stay - Cueshe with lyrics</button>
+    <button onclick="playSong('Cueshe - 24 Hours.mid')">Cueshe - 24 Hours with lyrics</button>
+    <button onclick="playSong('Cueshe - Back To Me 1.mid')">Cueshe - Back To Me 1</button>
+    <button onclick="playSong('Cueshe - Back To Me 2.mid')">Cueshe - Back To Me 2</button>
 
-    <div id="lyrics" style="font-size: 24px; margin-top: 20px;"></div>
+    <div id="lyrics"></div>
+    <script>
+        let lyricsData = [];
+        let currentIndex = -1;
+
+        async function playSong(filename) {
+            const response = await fetch("/api/play/" + filename + "/");
+            const data = await response.json();
+
+            const player = document.getElementById("player");
+            player.src = data.audio;
+            player.play();
+
+            // render lyrics
+            const lyricsDiv = document.getElementById("lyrics");
+            lyricsDiv.innerHTML = "";
+            lyricsData = data.lyrics || [];
+            lyricsData.forEach((line, index) => {
+                const p = document.createElement("p");
+                p.textContent = line.text;
+                p.id = "lyric-" + index;
+                lyricsDiv.appendChild(p);
+            });
+        }
+
+        document.getElementById("player").addEventListener("timeupdate", () => {
+            const current = document.getElementById("player").currentTime * 1000; // ms
+
+            // hanapin ang kasalukuyang lyric index
+            let newIndex = -1;
+            for (let i = 0; i < lyricsData.length; i++) {
+                if (current >= lyricsData[i].time) {
+                    newIndex = i;
+                } else {
+                    break; // stop once lumampas na
+                }
+            }
+
+            // kung nagbago ang index, update highlight
+            if (newIndex !== currentIndex) {
+                currentIndex = newIndex;
+                lyricsData.forEach((line, index) => {
+                    const el = document.getElementById("lyric-" + index);
+                    el.style.color = (index === currentIndex) ? "red" : "black";
+                });
+            }
+        });
+    </script>
+
+
 </body>
 
 </html>
