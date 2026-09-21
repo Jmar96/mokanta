@@ -136,5 +136,5 @@ STATICFILES_DIRS = [BASE_DIR / 'mokanta_app' / 'static']
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Media files (for audio output)
-MEDIA_URL = '/media/'
+MEDIA_URL = '/'
 MEDIA_ROOT = BASE_DIR / 'audio_files'
