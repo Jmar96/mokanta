@@ -6,5 +6,5 @@ from mokanta_app.services.midi_parser import parse_midi
 def play_song(request, filename):
     file_path = f"audio_files/{filename}"
     parsed = parse_midi(file_path)
-    audio_file = play_midi(file_path, soundfont="GeneralUser.sf2")
+    audio_file = play_midi(file_path)
     return JsonResponse({"status": "playing", "audio": audio_file, "lyrics": parsed['lyrics']})

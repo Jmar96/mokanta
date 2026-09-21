@@ -100,3 +100,20 @@ This project is a prototype created for educational and learning purposes. It is
 ## MID/KAR Links
 
 https://wolmartkaraokemidifiles.blogspot.com/
+
+
+## Download fluidsynth
+https://github.com/FluidSynth/fluidsynth/releases
+
+Extract mo yung fluidsynth.exe at ilagay sa isang folder (hal. C:\fluidsynth\bin).
+
+Open System Environment Variables → Edit PATH.
+
+Add: C:\fluidsynth\bin
+
+Restart terminal/VSCode para ma‑refresh.
+
+Test sa command line
+```
+fluidsynth --version
+```
