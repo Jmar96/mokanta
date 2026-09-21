@@ -16,14 +16,14 @@ A web-based karaoke system prototype built with Django. This project is intended
 ```text
 mokanta/
 ├── manage.py
-├── karaoke_player/              # Main project configuration
+├── mokanta/              # Main project configuration
 │   ├── __init__.py
 │   ├── settings.py              # Django + FluidSynth settings
 │   ├── urls.py                  # Main URL routing
 │   ├── wsgi.py
 │   └── asgi.py                  # ASGI configuration for WebSockets
 │
-├── midi_app/                    # Core MIDI processing application
+├── mokanta_app/                 # Core MIDI processing application
 │   ├── __init__.py
 │   ├── models.py                # Song metadata, lyrics, and data models
 │   ├── views.py                 # Upload and playback endpoints
