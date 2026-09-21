@@ -43,7 +43,7 @@ mokanta/
 │   │
 │   └── admin.py
 │
-├── api/                         # Playback control REST API
+├── api/                         # Playback control REST API (Example API Call: http://127.0.0.1:8000/api/play/Cueshe%20-%2024%20Hours.mid/)
 │   ├── __init__.py
 │   ├── views.py                 # Play, pause, stop, and status endpoints
 │   ├── urls.py

@@ -9,3 +9,6 @@ def mokanta_page(request):
 
 def player_view(request):
     return render(request, 'player.html')
+
+def song_list(request):
+    return render(request, 'song_list.html')
