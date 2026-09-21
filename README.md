@@ -54,6 +54,8 @@ mokanta/
 │   ├── routing.py
 │   └── __init__.py
 │
+├── audio_files/                 # all .mid and .kar are stored here
+│
 ├── requirements.txt             # Project dependencies
 └── README.md
 ```
