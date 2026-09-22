@@ -5,12 +5,220 @@
     <meta charset="UTF-8">
     <title>Mokanta Karaoke Song list</title>
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background-color: #f4ecd8;
+            /* aged book paper tone */
+            color: #3b2f2f;
+        }
+
+        .main_content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Fixed header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background-color: #e8dcc0;
+            border-bottom: 2px solid #a9895f;
+            padding: 1px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .header .left_h {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* .header .right_h { */
+            /* no order needed anymore */
+        /* }  */
+
+        .right_h h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: #4a3728;
+        }
+
+        .left_h label {
+            font-weight: bold;
+            color: #4a3728;
+        }
+
+        .left_h input[type="text"] {
+            padding: 6px 10px;
+            border: 1px solid #a9895f;
+            border-radius: 4px 0 0 4px;
+            outline: none;
+            font-size: 0.95rem;
+        }
+
+        .left_h button {
+            padding: 6px 12px;
+            border: 1px solid #a9895f;
+            border-left: none;
+            border-radius: 0 4px 4px 0;
+            background-color: #a9895f;
+            color: #fff;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .left_h button:hover {
+            background-color: #8f6f45;
+        }
+
+        /* Push content below the fixed header */
+        .song_l {
+            margin-top: 100px;
+            padding: 20px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background-color: #fffdf7;
+        }
+
+        th,
+        td {
+            border: 1px solid #cbb994;
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        /* Sticky table header, offset below the fixed page header */
+        thead th {
+            position: sticky;
+            top: 90px;
+            /* matches header height */
+            background-color: #e0cfa0;
+            color: #3b2f2f;
+            z-index: 50;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f7f0dd;
+        }
+
+        tbody tr:hover {
+            background-color: #eee0bd;
+        }
+
+        /* Pagination controls */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin: 20px 0 40px;
+            flex-wrap: wrap;
+        }
+
+        .pagination a,
+        .pagination span {
+            padding: 6px 12px;
+            border: 1px solid #a9895f;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #4a3728;
+            background-color: #fffdf7;
+        }
+
+        .pagination a:hover {
+            background-color: #e0cfa0;
+        }
+
+        .pagination .current {
+            background-color: #a9895f;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .result_info {
+            text-align: center;
+            color: #6b5842;
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
     </style>
 </head>
 
 <body>
     <div class="main_content">
-        <h1>Song List</h1>
+        <div class="header">
+            <div class="left_h">
+                <h1>Mokanta Song List</h1>
+            </div>
+            <div class="right_h">
+                <form method="get" action="" style="display:flex;">
+                    <label for="q" style="margin-right:6px;">Search:</label>
+                    <input type="text" id="q" name="q" value="{{ query }}" placeholder="e.g. Maroon 5">
+                    <button type="submit">&#x1F50D;</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="song_l">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Number</th>
+                        <th>Song</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for key, filename in page_obj %}
+                    <tr>
+                        <td>{{ key }}</td>
+                        <td>{{ filename|slice:":-4" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="2" style="text-align:center;">No songs found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <p class="result_info">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                ({{ page_obj.paginator.count }} song{{ page_obj.paginator.count|pluralize }} found)
+            </p>
+
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                <a href="?q={{ query }}&page=1">&laquo; First</a>
+                <a href="?q={{ query }}&page={{ page_obj.previous_page_number }}">Prev</a>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                {% if num == page_obj.number %}
+                <span class="current">{{ num }}</span>
+                {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %} <a
+                    href="?q={{ query }}&page={{ num }}">{{ num }}</a>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <a href="?q={{ query }}&page={{ page_obj.next_page_number }}">Next</a>
+                    <a href="?q={{ query }}&page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                    {% endif %}
+            </div>
+        </div>
     </div>
 </body>
 
