@@ -34,7 +34,7 @@ def song_list(request):
         for idx, (_, filename) in enumerate(files, start=1)
     ]
 
-    print(f"SongList : {song_items}")
+    # print(f"SongList : {song_items}")
 
     # --- Search ---
     query = request.GET.get("q", "").strip()
