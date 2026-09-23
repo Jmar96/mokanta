@@ -30,7 +30,7 @@ def song_list(request):
     # Build a list of (number, filename) tuples instead of a dict,
     # since dicts don't paginate/filter cleanly
     song_items = [
-        (f"{idx:06d}", filename)
+        (f"{idx:05d}", filename)
         for idx, (_, filename) in enumerate(files, start=1)
     ]
 
