@@ -61,6 +61,73 @@
         }
     }
 
+    /* table design */
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        background-color: #fffdf7;
+    }
+
+    th,
+    td {
+        border: 1px solid #cbb994;
+        padding: 8px 12px;
+        text-align: left;
+    }
+
+    /* Sticky table header, offset below the fixed page header */
+    thead th {
+        position: sticky;
+        top: 90px;
+        /* matches header height */
+        background-color: #e0cfa0;
+        color: #3b2f2f;
+        z-index: 50;
+    }
+
+    tbody tr:nth-child(even) {
+        background-color: #f7f0dd;
+    }
+
+    tbody tr:hover {
+        background-color: #eee0bd;
+    }
+
+    /* Pagination controls */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin: 20px 0 40px;
+        flex-wrap: wrap;
+    }
+
+    .pagination a,
+    .pagination span {
+        padding: 6px 12px;
+        border: 1px solid #a9895f;
+        border-radius: 4px;
+        text-decoration: none;
+        color: #4a3728;
+        background-color: #fffdf7;
+    }
+
+    .pagination a:hover {
+        background-color: #e0cfa0;
+    }
+
+    .pagination .current {
+        background-color: #a9895f;
+        color: #fff;
+        font-weight: bold;
+    }
+
+    .result_info {
+        text-align: center;
+        color: #6b5842;
+        margin-top: 8px;
+        font-size: 0.9rem;
+    }
 </style>
 
 <div class="header">
