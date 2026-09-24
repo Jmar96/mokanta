@@ -19,6 +19,7 @@ _WATERMARK_KEYWORDS = (
     'edited by',
     '@yahoo',
     '@gmail',
+    'quantum',
 )
 
 
