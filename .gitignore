@@ -3,6 +3,7 @@ midi_files/
 media/
 *.mp4
 *.mp3
+*.wav
 
 
 # Byte-compiled / optimized / DLL files

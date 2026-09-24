@@ -2,13 +2,17 @@
 import subprocess
 import os
 from pathlib import Path
+from datetime import datetime
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
-def play_midi(file_path, soundfont=None, output="output.wav"):
+def play_midi(file_path, soundfont=None):
     """
     Convert MIDI to audio using FluidSynth.
     """
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    output = f"output_{timestamp}.wav"
+
     if soundfont is None:
         soundfont = BASE_DIR / "mokanta_app" / "services" / "GeneralUser-GS.sf2"
 
