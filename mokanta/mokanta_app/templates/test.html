@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Mokanta Karaoke Player</title>
+    <style>
+        /* Responsive Design */
+        * {
+            box-sizing: border-box;
+        }
+
+        .main {
+            float: left;
+            width: 80%;
+            padding: 0 20px;
+        }
+
+        .right {
+            background-color: #e5e5e5;
+            float: left;
+            width: 20%;
+            padding: 15px;
+            margin-top: 7px;
+            text-align: center;
+        }
+
+        @media only screen and (max-width: 620px) {
+
+            /* For mobile phones: */
+            .menu,
+            .main,
+            .right {
+                width: 100%;
+            }
+        }
+
+        /* Player styles */
+        body {
+            font-family: Arial, sans-serif;
+            background: #111;
+            color: #eee;
+            text-align: center;
+            padding: 20px;
+        }
+
+        button {
+            margin: 4px;
+            padding: 6px 10px;
+        }
+
+        .k_screen {
+            position: relative;
+            width: 95%;
+            max-width: 100%;
+            aspect-ratio: 4 / 3;
+            margin: 40px auto 0;
+            overflow: hidden;
+            border-radius: 8px;
+            background: #000;
+        }
+
+        #bg-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        #lyrics {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 2;
+            box-sizing: border-box;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.070);
+            /* lower this alpha to reveal more video */
+            font-size: 28px;
+            line-height: 1.9;
+            height: 250px;
+            /* ~4 lines visible; adjust if font-size changes */
+            overflow-y: auto;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            /* Firefox: hide scrollbar */
+        }
+
+        #lyrics::-webkit-scrollbar {
+            display: none;
+            /* Chrome/Safari: hide scrollbar */
+        }
+
+        .line {
+            opacity: 0.9;
+            transition: opacity 0.25s;
+            margin: 6px 0;
+        }
+
+        .line.active {
+            opacity: 1;
+        }
+
+        /* each syllable is a stack of two spans: a dim base layer, and a
+       red "fill" layer clipped by width % to create the sweeping
+       karaoke highlight effect */
+        .syll {
+            position: relative;
+            display: inline-block;
+            white-space: pre;
+        }
+
+        .syll .base {
+            color: #fff;
+        }
+
+        .syll .fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0%;
+            overflow: hidden;
+            white-space: pre;
+            color: #ff3b3b;
+        }
+    </style>
+</head>
+
+<body style="font-family:Verdana;color:#aaaaaa;">
+
+    <div style="background-color:#e5e5e5;padding:15px;text-align:center;">
+        <h1>Mokanta Karaoke Player</h1>
+    </div>
+
+    <div style="overflow:auto">
+        <div class="main">
+            <div class="k_screen">
+                <video id="bg-video" src="/static/videos/21909_3d_hd_00.mp4" autoplay muted loop playsinline></video>
+                <div id="lyrics"></div>
+            </div>
+
+            <div>
+                <button onclick="playSong('Maroon 5 - Animals.kar')">Play Animals</button>
+                <button onclick="playSong('Abba - Gimme! Gimme! Gimme!.mid')">Gimme Gimme Gimme - Abba</button>
+                <button onclick="playSong('Cueshe - Stay 1.kar')">Stay - Cueshe</button>
+                <button onclick="playSong('Cueshe - 24 Hours.mid')">Cueshe - 24 Hours</button>
+                <button onclick="playSong('Cueshe - Back To Me 1.mid')">Cueshe - Back To Me 1</button>
+                <button onclick="playSong('Cueshe - Back To Me 2.mid')">Cueshe - Back To Me 2</button>
+            </div>
+        </div>
+
+        <div class="right">
+            <audio id="player" controls></audio>
+            <div class="r_k_inputs">
+                <div>
+                    <input type="text" id="save_numbers" placeholder="01083">
+                </div>
+                <div>
+                    <ul>
+                        <li>sdf</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="background-color:#e5e5e5;text-align:center;padding:10px;margin-top:7px;">@ copyright JProyekto
+    </div>
+
+    <script>
+        const player = document.getElementById("player");
+        const lyricsDiv = document.getElementById("lyrics");
+
+        let lines = [];   // array of syllable-arrays: [{time, end, text, el}]
+        let rafId = null;
+
+        async function playSong(filename) {
+            const response = await fetch("/api/play/" + encodeURIComponent(filename) + "/");
+            const data = await response.json();
+
+            player.src = data.audio;
+            player.play();
+
+            buildLyrics(data.lyrics || []);
+        }
+
+        function buildLyrics(rawLyrics) {
+            lyricsDiv.innerHTML = "";
+            lines = [];
+
+            // Group flat syllable events into lines using standard .kar
+            // markers: "/" = new line, "\\" = new paragraph/line, and any
+            // literal \r or \n also breaks the line.
+            let currentLine = [];
+            const pushLine = () => {
+                if (currentLine.length) lines.push(currentLine);
+                currentLine = [];
+            };
+
+            rawLyrics.forEach(ev => {
+                let text = (ev.text || "").replace(/\r/g, "\n");
+                if (text.startsWith("/") || text.startsWith("\\")) {
+                    pushLine();
+                    text = text.slice(1);
+                }
+                text.split("\n").forEach((part, i) => {
+                    if (i > 0) pushLine();
+                    if (part.length) currentLine.push({ time: ev.time, text: part });
+                });
+            });
+            pushLine();
+
+            // render DOM: base (dim) + fill (red, width-clipped) per syllable
+            lines.forEach((sylls, lineIndex) => {
+                const lineEl = document.createElement("div");
+                lineEl.className = "line";
+                lineEl.id = "line-" + lineIndex;
+
+                sylls.forEach(s => {
+                    const wrap = document.createElement("span");
+                    wrap.className = "syll";
+
+                    const base = document.createElement("span");
+                    base.className = "base";
+                    base.textContent = s.text;
+
+                    const fill = document.createElement("span");
+                    fill.className = "fill";
+                    fill.textContent = s.text;
+
+                    wrap.appendChild(base);
+                    wrap.appendChild(fill);
+                    lineEl.appendChild(wrap);
+
+                    s.el = fill;
+                });
+
+                lyricsDiv.appendChild(lineEl);
+            });
+
+            // each syllable "ends" when the next one starts (so its fill
+            // sweeps over exactly that duration); last syllable gets a
+            // small fixed tail
+            const flat = lines.flat();
+            flat.forEach((s, i) => {
+                s.end = (i + 1 < flat.length) ? flat[i + 1].time : s.time + 2000;
+            });
+
+            startSyncLoop();
+        }
+
+        function startSyncLoop() {
+            cancelAnimationFrame(rafId);
+            let activeLine = -1;
+
+            function tick() {
+                const nowMs = player.currentTime * 1000;
+
+                lines.forEach((sylls, lineIndex) => {
+                    let lineActive = false;
+
+                    sylls.forEach(s => {
+                        if (nowMs < s.time) {
+                            s.el.style.width = "0%";
+                        } else if (nowMs >= s.end) {
+                            s.el.style.width = "100%";
+                        } else {
+                            const pct = ((nowMs - s.time) / (s.end - s.time)) * 100;
+                            s.el.style.width = pct + "%";
+                            lineActive = true;
+                        }
+                    });
+
+                    if (lineActive && lineIndex !== activeLine) {
+                        activeLine = lineIndex;
+                        document.querySelectorAll(".line.active")
+                            .forEach(el => el.classList.remove("active"));
+                        const lineEl = document.getElementById("line-" + lineIndex);
+                        lineEl.classList.add("active");
+                        // Scroll the #lyrics box itself (not the whole page) so
+                        // finished lines scroll away and the active line settles
+                        // near the top of the 4-line window, revealing upcoming lines.
+                        lyricsDiv.scrollTo({ top: lineEl.offsetTop, behavior: "smooth" });
+                    }
+                });
+
+                if (!player.paused && !player.ended) {
+                    rafId = requestAnimationFrame(tick);
+                }
+            }
+
+            player.addEventListener("play", () => {
+                cancelAnimationFrame(rafId);
+                rafId = requestAnimationFrame(tick);
+            });
+            player.addEventListener("pause", () => cancelAnimationFrame(rafId));
+
+            rafId = requestAnimationFrame(tick);
+        }
+    </script>
+</body>
+
+</html>

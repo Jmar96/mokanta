@@ -1,0 +1,37 @@
+import os
+from django.conf import settings
+
+
+# Database
+songList = []
+reserveSongs = []
+
+# Functions
+def create_song_list():
+    global songList   # tell Python to use the global variable
+    
+    base_dir = os.path.join(settings.MIDI_URL)
+    files = []
+
+    # Scan directory
+    for filename in os.listdir(base_dir):
+        if filename.lower().endswith((".mid", ".kar")):
+            full_path = os.path.join(base_dir, filename)
+            created_time = os.path.getctime(full_path)
+            files.append((created_time, filename))
+
+    # Sort by date created then filename
+    files.sort(key=lambda x: (x[0], x[1]))
+
+    # Build a list of (number, filename) tuples instead of a dict,
+    # since dicts don't paginate/filter cleanly
+    song_items = [
+        (f"{idx:05d}", filename)
+        for idx, (_, filename) in enumerate(files, start=1)
+    ]
+
+    songList = song_items
+    # print(f"\ncreate_song_list: SongList : \n{songList}\n")
+
+def get_song_list():
+    return songList
