@@ -4,12 +4,12 @@ from django.conf import settings
 
 # Database
 songList = []
-reserveSongs = []
+reservedSongs = []
 
 # Functions
 def create_song_list():
     global songList   # tell Python to use the global variable
-    
+
     base_dir = os.path.join(settings.MIDI_URL)
     files = []
 
@@ -35,3 +35,29 @@ def create_song_list():
 
 def get_song_list():
     return songList
+
+
+def reserve_Song(songNumber, fileName, userName):
+    """
+    Example to Access:
+        reservedSongs = [
+            (13414, "songname", "username"),
+            (13415, "another song", "juan")
+        ]
+        # Access
+        print(reservedSongs[0])        # (13414, 'songname', 'username')
+        print(reservedSongs[0][1])     # 'songname'
+
+    """
+    global reservedSongs
+
+    # gumawa ng tuple (songNumber, fileName, userName)
+    reservedSongs.append((songNumber, fileName, userName))
+    print(f"**Reserved by: {userName} | {songNumber} : {fileName}")
+
+    print(reservedSongs)
+
+
+def get_reserved_songs():
+    return reservedSongs        
+
