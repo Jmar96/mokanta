@@ -1,98 +1,12 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <title>Mokanta Karaoke Player</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #063d4a;
-            color: #eee;
-            text-align: center;
-            padding: 20px;
-        }
-
-        button {
-            margin: 4px;
-            padding: 6px 10px;
-        }
-
-        .stage {
-            position: relative;
-            width: 95%;
-            max-width: 100%;
-            aspect-ratio: 4 / 3;
-            margin: 40px auto 0;
-            overflow: hidden;
-            border-radius: 8px;
-            background: #000;
-        }
-
-        #bg-video {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            z-index: 1;
-        }
-
-        #lyrics {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            z-index: 2;
-            box-sizing: border-box;
-            padding: 20px;
-            background: rgba(0, 0, 0, 0.3);   /* (0.07 parang invi) na lower this alpha to reveal more video */
-            font-size: 40px;
-            font-weight: bold;
-            line-height: 1.9;
-            height: 250px;           /* ~4 lines visible; adjust if font-size changes */
-            overflow-y: auto;
-            overflow-x: hidden;
-            scroll-behavior: smooth;
-            scrollbar-width: none;   /* Firefox: hide scrollbar */
-        }
-        #lyrics::-webkit-scrollbar {
-            display: none;           /* Chrome/Safari: hide scrollbar */
-        }
-
-        .line {
-            opacity: 0.9;
-            transition: opacity 0.25s;
-            margin: 6px 0;
-        }
-
-        .line.active {
-            opacity: 1;
-        }
-
-        /* each syllable is a stack of two spans: a dim base layer, and a
-       red "fill" layer clipped by width % to create the sweeping
-       karaoke highlight effect */
-        .syll {
-            position: relative;
-            display: inline-block;
-            white-space: pre;
-        }
-
-        .syll .base {
-            color: #fff;
-        }
-
-        .syll .fill {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 0%;
-            overflow: hidden;
-            white-space: pre;
-            color: #ff3b3b;
-        }
-    </style>
+    <!-- Link CSS -->
+    <link rel="stylesheet" href="{% static 'css/player_style.css' %}">
 </head>
 
 <body>
