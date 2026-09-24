@@ -119,3 +119,7 @@ Test sa command line
 fluidsynth --version
 ```
 i-update ang fluidsynth_exe path variable sa audio_engine.py
+
+## Download ffmpeg (Official page: https://ffmpeg.org/download.html)
+
+Watch this tutorial on youtube on how to setup ffmpeg -> https://www.youtube.com/watch?v=K7znsMo_48I
