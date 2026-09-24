@@ -28,7 +28,7 @@ def song_list(request):
         ]
 
     # --- Pagination (100 per page) ---
-    paginator = Paginator(song_items, 100)
+    paginator = Paginator(song_items, 50)
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
 

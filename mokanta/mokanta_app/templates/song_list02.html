@@ -1,7 +1,69 @@
 {% extends "base_template.html" %}
 {% block title %} MOKANTA | Song List {% endblock %}
 {% block content %}
-<div style="background-color:#e5e5e5;padding:15px;text-align:center;">
+
+<style>
+    .header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        background-color: #e8dcc0;
+        border-bottom: 2px solid #a9895f;
+        padding: 1px 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Push content below the fixed header */
+    .menu {
+        margin-top: 70px;
+        padding: 20px;
+    }
+
+    .main {
+        margin-top: 70px;
+        padding: 20px !important;
+        margin-bottom: 20px;
+    }
+
+    @media only screen and (max-width: 620px) {
+
+        /* For mobile phones: */
+        .menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background-color: #e8dcc0;
+            border-bottom: 2px solid #a9895f;
+            padding: 1px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            margin-top: 84px;
+            font-size: 20px;
+        }
+
+        .main {
+            width: 100%;
+            margin-top: 90px;
+        }
+
+        .right {
+            width: 100%;
+        }
+    }
+
+</style>
+
+<div class="header">
     <h1>Song List</h1>
 </div>
 
@@ -21,6 +83,7 @@
                     <tr>
                         <th>Number</th>
                         <th>Song</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -28,6 +91,9 @@
                     <tr>
                         <td>{{ key }}</td>
                         <td>{{ filename|slice:":-4" }}</td>
+                        <td>
+                            <button class="btn btn-default">Reserve</button>
+                        </td>
                     </tr>
                     {% empty %}
                     <tr>
@@ -68,6 +134,15 @@
     </div> -->
 </div>
 
-<div style="background-color:#e5e5e5;text-align:center;padding:10px;margin-top:7px;">Â© copyright w3schools.com
+<div style="
+    background-color:#e5e5e5;
+    text-align:center;
+    padding:10px;
+    position:fixed;
+    bottom:0;
+    left:0;
+    width:100%;
+">
+    ©copyright JProyekto
 </div>
 {% endblock %}

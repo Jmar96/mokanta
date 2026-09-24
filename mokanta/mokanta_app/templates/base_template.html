@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" charset="UTF-8">
     <title>{%block title%}MOKANTA Karaoke Player{%endblock%}</title>
     <style>
+        /* responsive UI */
         * {
             box-sizing: border-box;
         }
@@ -26,7 +27,7 @@
 
         .main {
             float: left;
-            width: 80%;
+            width: 70%;
             padding: 0 20px;
         }
 
@@ -48,11 +49,54 @@
                 width: 100%;
             }
         }
+
+        /* solar theme */
+
+
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            font-weight: 400;
+            color: #fff;
+            text-align: center;
+            vertical-align: middle;
+            cursor: pointer;
+            background-color: #007bff;
+            /* primary blue */
+            border: 1px solid #007bff;
+            padding: 0.275rem 0.25rem;
+            font-size: 11px;
+            line-height: 1.5;
+            border-radius: 0.25rem;
+            transition: background-color 0.15s ease-in-out,
+                border-color 0.15s ease-in-out;
+        }
+
+        .btn:hover {
+            background-color: #00b336;
+            border-color: #004085;
+        }
+
+        .btn-default {
+            background-color: rgb(191 162 94);
+            border-color: rgb(199 196 187);
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            border-color: #dc3545;
+        }
     </style>
 </head>
 
-<body style="font-family:Verdana;color:#aaaaaa;">
-{%block content%}{%endblock%}
+<body>
+    {%block content%}{%endblock%}
 </body>
 
 </html>
