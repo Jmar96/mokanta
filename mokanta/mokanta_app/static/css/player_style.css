@@ -3,7 +3,7 @@ body {
     background: #063d4a;
     color: #eee;
     text-align: center;
-    padding: 20px;
+    /* padding: 20px; */
 }
 
 button {
@@ -16,7 +16,7 @@ button {
     width: 95%;
     max-width: 100%;
     aspect-ratio: 4 / 3;
-    margin: 40px auto 0;
+    margin: 1px auto 0;
     overflow: hidden;
     border-radius: 8px;
     background: #000;
