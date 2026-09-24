@@ -16,6 +16,7 @@ _WATERMARK_KEYWORDS = (
     'midikaraoke',
     'all rights reserved',
     'copyright',
+    'edited by',
 )
 
 
