@@ -17,6 +17,8 @@ _WATERMARK_KEYWORDS = (
     'all rights reserved',
     'copyright',
     'edited by',
+    '@yahoo',
+    '@gmail',
 )
 
 
