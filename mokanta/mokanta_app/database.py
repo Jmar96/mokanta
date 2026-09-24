@@ -49,8 +49,8 @@ def reserve_Song(songNumber, fileName, userName):
         print(reservedSongs[0][1])     # 'songname'
 
     """
-    global reservedSongs
 
+    global reservedSongs
     # gumawa ng tuple (songNumber, fileName, userName)
     reservedSongs.append((songNumber, fileName, userName))
     print(f"**Reserved by: {userName} | {songNumber} : {fileName}")
@@ -61,3 +61,24 @@ def reserve_Song(songNumber, fileName, userName):
 def get_reserved_songs():
     return reservedSongs        
 
+def remove_finished_song():
+    removed = reservedSongs.pop(0)
+    print("Removed:", removed)
+    print("Remaining:", reservedSongs)
+
+def remove_all_reserved():
+    reservedSongs.clear()
+    print("Removed all resreved songs.")
+
+def remove_specific_reserved_song(songN, userN):
+    """
+    remove specific tuple
+        song[0] → songNumber
+        song[1] → fileName
+        song[2] → userName
+    """
+    reservedSongs = [
+        song for song in reservedSongs
+        if not (song[0] == songN and song[2] == userN)
+    ]
+    print(reservedSongs)
