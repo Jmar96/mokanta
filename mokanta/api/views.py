@@ -5,6 +5,9 @@ from mokanta_app.services.midi_parser import parse_midi
 import os
 from django.conf import settings
 from mokanta_app.database import reserve_Song
+from django.views.decorators.http import require_POST
+from mokanta_app.database import reserve_Song, get_reserved_songs, remove_finished_song
+
 
 def play_song(request, filename):
     file_path = os.path.join(settings.MEDIA_ROOT, "..", "midi_files", filename)
@@ -38,4 +41,16 @@ def reserve_song(request, songNumber, fileName, userName):
             "message": f"{e}"
         })
 
-    
+def _serialize_queue():
+    return [
+        {"number": num, "filename": fname, "user": user}
+        for num, fname, user in get_reserved_songs()
+    ]
+
+def reserved_songs(request):
+    return JsonResponse({"queue": _serialize_queue()})
+
+@require_POST
+def finish_song(request):
+    remove_finished_song()
+    return JsonResponse({"queue": _serialize_queue()})

@@ -62,9 +62,12 @@ def get_reserved_songs():
     return reservedSongs        
 
 def remove_finished_song():
+    if not reservedSongs:
+        return None
     removed = reservedSongs.pop(0)
     print("Removed:", removed)
     print("Remaining:", reservedSongs)
+    return removed
 
 def remove_all_reserved():
     reservedSongs.clear()
