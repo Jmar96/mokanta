@@ -68,11 +68,15 @@ button {
     line-height: 1.9;
     height: 250px;
     /* ~4 lines visible; adjust if font-size changes */
-    overflow-y: auto;
+    overflow-y: hidden;
+    /* hidden = user can't drag/wheel-scroll, pero gumagana pa rin yung
+       lyricsDiv.scrollTo(...) na ginagamit ng JS para mag-auto-scroll */
     overflow-x: hidden;
     scroll-behavior: smooth;
     scrollbar-width: none;
     /* Firefox: hide scrollbar */
+    touch-action: none;
+    /* extra safety para sa touchscreens/TV remotes na may swipe */
 }
 
 #lyrics::-webkit-scrollbar {
