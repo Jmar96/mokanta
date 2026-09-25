@@ -1,7 +1,7 @@
 body {
     font-family: Arial, sans-serif;
     background: #063d4a;
-    background-image: linear-gradient(#063d4a, #084e5e, #0a6276, #084e5e, #0a6276, #084e5e, #04272f);
+    background-image: linear-gradient(#063d4a, #084e5e, #0a6276, #084e5e, #063d4a, #063b47, #04272f);
     color: #eee;
     text-align: center;
     /* padding: 20px; */
