@@ -11,37 +11,43 @@
 
 <body>
     <div class="main_content">
-        <div class="stage">
-            <div id="score" style="display:none; position:absolute; inset:0; z-index:10;
+        <div class="karaoke_section">
+            <div class="stage">
+                <div id="score" style="display:none; position:absolute; inset:0; z-index:10;
              align-items:center; justify-content:center; flex-direction:column;
              background:rgba(0,0,0,.75); color:#fff; font-size:3rem; text-align:center;"></div>
-            <video id="bg-video" src="/static/videos/21909_3d_hd_00.mp4" autoplay muted loop playsinline></video>
-            <div id="lyrics"></div>
+                <video id="bg-video" src="/static/videos/21909_3d_hd_00.mp4" autoplay muted loop playsinline></video>
+                <div id="lyrics"></div>
+            </div>
+
+            <audio id="player" controls></audio>
+
+            <!-- Reserved-song queue controls -->
+            <div>
+                <button id="btn-start" onclick="startQueue()">Start Reserved Songs</button>
+                <button id="btn-next" onclick="nextSong()">Next &#9197;</button>
+                <span id="status"></span>
+            </div>
+
+            <!-- Shows the current reserved list: first item = now playing -->
+            <div id="queue"></div>
         </div>
 
-        <audio id="player" controls></audio>
+        <div class="samples_section">
+            <!-- Old test buttons (these play a single song and do NOT touch the queue) -->
+            <div>
+                <button onclick="playSong('Abba - Gimme! Gimme! Gimme!.mid')">Gimme Gimme Gimme - Abba</button>
+                <button onclick="playSong('Alamid - Your Love.mid')">Alamid - Your Love</button>
+                <button onclick="playSong('Cueshe - Stay 1.kar')">Cueshe - Stay</button>
+                <button onclick="playSong('Eraserheads - El bimbo.kar')">Eraserheads - El bimbo</button>
+                <button onclick="playSong('Kamikazee - Huling Sayaw (No Lyrics).mid')">Kamikazee - Huling Sayaw (No
+                    Lyrics)</button>
+                <button onclick="playSong('Kitchie Nadal - Same Ground 1.mid')">Kitchie Nadal - Same Ground</button>
+                <button onclick="playSong('One Direction - Drag Me Down.mid')">One Direction - Drag Me Down</button>
 
-        <!-- Reserved-song queue controls -->
-        <div>
-            <button id="btn-start" onclick="startQueue()">Start Reserved Songs</button>
-            <button id="btn-next" onclick="nextSong()">Next &#9197;</button>
-            <span id="status"></span>
+            </div>
         </div>
 
-        <!-- Shows the current reserved list: first item = now playing -->
-        <div id="queue"></div>
-
-        <!-- Old test buttons (these play a single song and do NOT touch the queue) -->
-        <div>
-            <button onclick="playSong('Abba - Gimme! Gimme! Gimme!.mid')">Gimme Gimme Gimme - Abba</button>
-            <button onclick="playSong('Alamid - Your Love.mid')">Alamid - Your Love</button>
-            <button onclick="playSong('Cueshe - Stay 1.kar')">Cueshe - Stay</button>
-            <button onclick="playSong('Eraserheads - El bimbo.kar')">Eraserheads - El bimbo</button>
-            <button onclick="playSong('Kamikazee - Huling Sayaw (No Lyrics).mid')">Kamikazee - Huling Sayaw (No Lyrics)</button>
-            <button onclick="playSong('Kitchie Nadal - Same Ground 1.mid')">Kitchie Nadal - Same Ground</button>
-            <button onclick="playSong('One Direction - Drag Me Down.mid')">One Direction - Drag Me Down</button>
-            
-        </div>
 
     </div>
 

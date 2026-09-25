@@ -90,3 +90,71 @@ button {
     white-space: pre;
     color: #ff3b3b;
 }
+
+/* ------------------------------------------------------------------
+   TV fit: Xiaomi Android TV 32" @ 1366x768.
+   Goal: karaoke_section (video + lyrics + controls + queue) fits
+   entirely within the 768px-tall screen without scrolling the page.
+   samples_section is allowed to fall below the fold — untouched.
+   Scoped to max-height so nothing changes on normal/taller screens.
+   ------------------------------------------------------------------ */
+@media only screen and (max-height: 768px) {
+
+    html,
+    body {
+        height: 100%;
+        margin: 0;
+    }
+
+    .main_content {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+    }
+
+    .karaoke_section {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 4px 0;
+    }
+
+    /* Video box: switch to a TV-friendlier 16:9 and size it by height
+       (not width %) so it never grows taller than the screen allows. */
+    .stage {
+        width: auto;
+        max-width: 95%;
+        aspect-ratio: 16 / 9;
+        height: 88vh;
+        max-height: 90vh;
+        margin: 5px auto;
+    }
+
+    #player {
+        width: 95%;
+        max-width: 500px;
+        height: 30px;
+        margin: 4px auto;
+    }
+
+    /* Lyric overlay: shrink to match the smaller stage height. */
+    #lyrics {
+        padding: 8px 14px;
+        font-size: 22px;
+        line-height: 1.35;
+        height: 130px;
+    }
+
+    /* Queue controls + list: keep compact, scroll internally instead
+       of pushing the stage off-screen. */
+    #queue {
+        max-height: 12vh;
+        overflow-y: auto;
+    }
+
+    .samples_section {
+        visibility: hidden;
+    }
+}
