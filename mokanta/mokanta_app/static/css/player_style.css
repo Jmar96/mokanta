@@ -156,7 +156,7 @@ button {
     /* Lyric overlay: shrink to match the smaller stage height. */
     #lyrics {
         padding: 8px 14px;
-        font-size: 22px;
+        font-size: 45px;
         line-height: 1.35;
         height: 130px;
     }
