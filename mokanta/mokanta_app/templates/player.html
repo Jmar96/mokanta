@@ -199,6 +199,7 @@
 
         function buildLyrics(rawLyrics) {
             lyricsDiv.innerHTML = "";
+            lyricsDiv.scrollTop = 0;
             lines = [];
 
             // Group flat syllable events into lines using standard .kar
