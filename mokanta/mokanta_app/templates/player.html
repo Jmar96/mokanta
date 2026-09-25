@@ -4,7 +4,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Mokanta Karaoke Player</title>
+    <title>MOKANTA | Karaoke Player</title>
     <!-- Link CSS -->
     <link rel="stylesheet" href="{% static 'css/player_style.css' %}">
 </head>
@@ -27,7 +27,7 @@
         
             <!-- Reserved-song queue controls -->
             <div>
-                <button id="btn-start" onclick="startQueue()">Play Reserved Song &#x25B6;</button>
+                <button id="btn-start" onclick="startQueue()">Play Reserved Song &#x1F3B5;</button>
                 <button id="btn-pause" onclick="pauseSong()">Pause &#x23F8;</button>
                 <button id="btn-next" onclick="nextSong()">Next &#9197;</button>
                 <span id="status"></span>
@@ -135,6 +135,7 @@
         }
 
         async function startQueue() {
+            setStatus("Loading...");
             if (busy || queueMode) return;   // already running
             busy = true;
             try {
@@ -173,15 +174,18 @@
                 bgVideo.pause();
                 isPaused = true;
                 btnPause.innerHTML = "Resume &#x25B6;";
+                setStatus("Paused..");
             } else {
                 player.play().catch(err => console.warn("Play blocked:", err));
                 bgVideo.play().catch(err => console.warn("Video play blocked:", err));
                 isPaused = false;
                 btnPause.innerHTML = "Pause &#x23F8;";
+                setStatus("Resume..");
             }
         }
 
         function nextSong() {
+            setStatus("Loading...");
             if (!queueMode) {
                 setStatus("Nothing from the reserved list is playing.");
                 return;
