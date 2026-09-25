@@ -31,6 +31,28 @@ button {
     z-index: 1;
 }
 
+#queue {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    box-sizing: border-box;
+    padding: 6px 10px;
+    background: rgba(0, 0, 0, 0.3);
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 1.4;
+    height: 250px;
+    overflow: hidden;
+}
+
+.queue-item {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 2px 0;
+}
+
 #lyrics {
     position: absolute;
     left: 0;
@@ -165,10 +187,15 @@ button {
        of pushing the stage off-screen. */
     #queue {
         max-height: 12vh;
-        overflow-y: auto;
+        overflow: hidden;
     }
 
     .samples_section {
-        visibility: hidden;
+        display: none;
+    }
+
+    .p_control {
+        /* visibility: hidden; */
+        display: none;
     }
 }

@@ -20,6 +20,7 @@ _WATERMARK_KEYWORDS = (
     '@yahoo',
     '@gmail',
     'quantum',
+    'vertrie',
 )
 
 
