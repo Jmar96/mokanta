@@ -41,7 +41,7 @@ button {
     padding: 6px 10px;
     /* background: rgba(0, 0, 0, 0.07); */
     background-image: linear-gradient(to top, rgba(0, 0, 0, 0.01), rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.3));
-    font-size: 14px;
+    font-size: 15px;
     font-weight: bold;
     line-height: 1.4;
     height: 250px;
@@ -170,7 +170,7 @@ button {
         width: auto;
         max-width: 95%;
         aspect-ratio: 16 / 9;
-        height: 93vh;
+        height: 91vh;
         max-height: 95vh;
         margin: 5px auto;
     }
@@ -193,7 +193,7 @@ button {
     /* Queue controls + list: keep compact, scroll internally instead
        of pushing the stage off-screen. */
     #queue {
-        max-height: 12vh;
+        max-height: 13vh;
         overflow: hidden;
     }
 
