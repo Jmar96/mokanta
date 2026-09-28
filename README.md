@@ -84,7 +84,7 @@ mokanta/
 
 ```bash
 git clone https://github.com/yourusername/mokanta_prototype.git
-cd mokanta_prototype
+cd mokanta
 
 pip install -r requirements.txt
 
