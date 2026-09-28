@@ -47,6 +47,8 @@ mokanta/
 │   │   └── commands             #
 │   │       └── cleanup_old_wavs.py   # Tool to delete the .wav files
 │   │
+│   └── database.py              # use to store song list, reserved songs, etc (crud functionality here)
+│   │
 │   └── admin.py
 │
 ├── api/                         # Playback control REST API (Example API Call: http://127.0.0.1:8000/api/play/Cueshe%20-%2024%20Hours.mid/)
