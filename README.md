@@ -1,6 +1,6 @@
-# Mokanta Prototype
+# Mokanta
 
-A web-based karaoke system prototype built with Django. This project is intended for learning purposes and experimentation with MIDI playback, synchronized lyrics, WebSockets, and audio generation.
+A web-based karaoke system built with Django. This project is intended for learning purposes and experimentation with MIDI playback, synchronized lyrics, WebSockets, and audio generation.
 
 ## Features
 
