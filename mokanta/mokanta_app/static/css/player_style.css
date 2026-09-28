@@ -134,6 +134,12 @@ button {
     text-align: center;
 }
 
+
+.p_control {
+    /* visibility: hidden; */
+    display: none;
+}
+
 /* ------------------------------------------------------------------
    TV fit: Xiaomi Android TV 32" @ 1366x768.
    Goal: karaoke_section (video + lyrics + controls + queue) fits
@@ -201,8 +207,4 @@ button {
         display: none;
     }
 
-    .p_control {
-        /* visibility: hidden; */
-        display: none;
-    }
 }
