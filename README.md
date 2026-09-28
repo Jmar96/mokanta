@@ -34,12 +34,18 @@ mokanta/
 │   │   └── lyrics_sync.py       # Lyrics timing and synchronization
 │   │
 │   ├── templates/
+│   │   ├── base_template.html   # base template
+│   │   ├── song_list02.html     # song list page
 │   │   └── player.html          # Karaoke player UI
 │   │
 │   ├── static/
 │   │   ├── css/
 │   │   ├── js/
 │   │   └── images/
+│   │
+│   ├── management/
+│   │   └── commands             #
+│   │       └── cleanup_old_wavs.py   # Tool to delete the .wav files
 │   │
 │   └── admin.py
 │
@@ -56,8 +62,10 @@ mokanta/
 │
 ├── midi_files/                 # all .mid and .kar are stored here
 │
-├── requirements.txt             # Project dependencies
-└── README.md
+├── media/                      # all created .wav files (temp files), all .wav files is the one that will played on the player
+│
+├── requirements.txt            # Project dependencies
+└── README.md                   #THIS
 ```
 
 ## Technology Stack
