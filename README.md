@@ -133,3 +133,22 @@ i-update ang fluidsynth_exe path variable sa audio_engine.py
 ## Download ffmpeg (Official page: https://ffmpeg.org/download.html)
 
 Watch this tutorial on youtube on how to setup ffmpeg -> https://www.youtube.com/watch?v=K7znsMo_48I
+
+
+## To run .wav files cleaner
+
+Open a separate terminal and run the following commands.
+
+Run once (checks now, deletes old wav files, exits):
+```
+python manage.py cleanup_old_wavs
+```
+Run continuously (checks every hour, forever — good for a long-running
+process/terminal window, no external scheduler needed):
+```
+python manage.py cleanup_old_wavs --loop
+```
+Change the age threshold (e.g. delete anything older than 30 minutes):
+```
+python manage.py cleanup_old_wavs --max-age-minutes 30
+```
