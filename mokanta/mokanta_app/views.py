@@ -37,3 +37,13 @@ def song_list(request):
         "query": query,
     }
     return render(request, "song_list02.html", context)
+
+# user login/logour and register
+def register_view(request):
+    return request
+
+def login_view(request):
+    return request
+
+def logout_view(request):
+    return request

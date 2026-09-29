@@ -21,8 +21,9 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path("mokanta_app/", include("mokanta_app.urls")),   # Karaoke player UI
-    path('api/', include('api.urls')),          # Playback API
+    path("mokanta_app/", include("mokanta_app.urls")),      # Karaoke player UI
+    path('api/', include('api.urls')),                      # Playback API
+    path('user/', include("mokanta_app.urls"))              # For login/logout and register
 ]
 
 # serve media files during development
