@@ -1,3 +1,4 @@
+# mokanta_app/views.py
 import os
 from django.shortcuts import render, HttpResponse
 from django.conf import settings
