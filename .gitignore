@@ -1,9 +1,9 @@
 #audio/video files
-midi_files/
-media/
+# midi_files/
+# media/
 *.mp4
-*.mp3
-*.wav
+# *.mp3
+# *.wav
 
 
 # Byte-compiled / optimized / DLL files
