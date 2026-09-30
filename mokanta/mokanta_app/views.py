@@ -1,24 +1,37 @@
 # mokanta_app/views.py
 import os
-from django.shortcuts import render, HttpResponse
+from django.contrib import messages
+from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import AuthenticationForm
 from django.conf import settings
 from django.core.paginator import Paginator
+from django.shortcuts import render, redirect, HttpResponse
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
+
 from mokanta_app.database import get_song_list
+from .forms import RegisterForm
+
 
 # Create your views here.
 def home(request):
     return HttpResponse("hello")
 
+
+@login_required
 def mokanta_page(request):
     return render(request=request, template_name="player.html")
 
+
+@login_required
 def player_view(request):
     return render(request, 'player.html')
 
+
+@login_required
 def song_list(request):
     song_items = get_song_list()
-
-    # print(f"\nSongList : \n{song_items}\n")
 
     # --- Search ---
     query = request.GET.get("q", "").strip()
@@ -28,7 +41,7 @@ def song_list(request):
             if query.lower() in name.lower()
         ]
 
-    # --- Pagination (100 per page) ---
+    # --- Pagination (50 per page) ---
     paginator = Paginator(song_items, 50)
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
@@ -39,12 +52,51 @@ def song_list(request):
     }
     return render(request, "song_list02.html", context)
 
-# user login/logour and register
+
+# ---------------------------------------------------------------
+# user login / logout / register
+# ---------------------------------------------------------------
 def register_view(request):
-    return request
+    if request.user.is_authenticated:
+        return redirect("song_list")
+
+    if request.method == "POST":
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            form.save()   # date_registered is filled automatically
+            messages.success(request, "Account created! You can now log in.")
+            return redirect("login")
+    else:
+        form = RegisterForm()
+
+    return render(request, "register.html", {"form": form})
+
 
 def login_view(request):
-    return request
+    if request.user.is_authenticated:
+        return redirect("song_list")
 
+    # login_required sends people here as /login/?next=/mokanta_app/player/
+    next_url = request.POST.get("next") or request.GET.get("next", "")
+
+    if request.method == "POST":
+        form = AuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            login(request, form.get_user())   # this also updates last_login_date
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(next_url)
+            return redirect("song_list")
+    else:
+        form = AuthenticationForm(request)
+
+    return render(request, "login.html", {"form": form, "next": next_url})
+
+
+@require_POST   # Django 5+ logout must be a POST (button/form), not a plain link
 def logout_view(request):
-    return request
+    logout(request)
+    return redirect("login")

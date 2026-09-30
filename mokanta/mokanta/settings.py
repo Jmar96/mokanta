@@ -143,3 +143,13 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 # Midi files
 MIDI_URL = BASE_DIR / 'midi_files'
+
+# for login feature
+AUTH_USER_MODEL = 'mokanta_app.User'
+
+LOGIN_URL = 'login'            # where not-logged-in users get sent
+LOGIN_REDIRECT_URL = 'song_list'
+LOGOUT_REDIRECT_URL = 'login'
+
+TIME_ZONE = 'Asia/Manila'      # so saved times display in PH time
+USE_TZ = True

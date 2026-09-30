@@ -31,6 +31,10 @@
                 <button id="btn-pause" onclick="pauseSong()">Pause &#x23F8;</button>
                 <button id="btn-next" onclick="nextSong()">Next &#9197;</button>
                 <span id="status"></span>
+                <form method="post" action="{% url 'logout' %}" style="display:inline">
+                    {% csrf_token %}
+                    <button type="submit">Logout</button>
+                </form>
             </div>
         
         </div>

@@ -190,6 +190,10 @@
 
 <div class="header">
     <h1>Song List</h1>
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-default">Logout ({{ user.username }})</button>
+    </form>
 </div>
 
 <div class="page-wrap">
@@ -218,7 +222,7 @@
                         <td>{{ filename|slice:":-4" }}</td>
                         <td>
                             <button class="btn btn-default"
-                                onclick="reserveSong('{{ key }}','{{ filename|escapejs }}','juan')">
+                                onclick="reserveSong('{{ key }}','{{ filename|escapejs }}','{{ user.username|escapejs }}')">
                                 Reserve
                             </button>
                         </td>

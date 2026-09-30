@@ -15,7 +15,6 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 # mokanta/urls.py
-
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
@@ -23,9 +22,10 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path("mokanta_app/", include("mokanta_app.urls")),      # Karaoke player UI
+    # Karaoke player UI + login / logout / register
+    # (one include only: including the same urls twice makes reverse() ambiguous)
+    path("mokanta_app/", include("mokanta_app.urls")),
     path('api/', include('api.urls')),                      # Playback API
-    path('user/', include("mokanta_app.urls"))              # For login/logout and register
 ]
 
 # serve media files during development
