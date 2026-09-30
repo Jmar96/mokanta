@@ -152,3 +152,13 @@ Change the age threshold (e.g. delete anything older than 30 minutes):
 ```
 python manage.py cleanup_old_wavs --max-age-minutes 30
 ```
+
+
+
+## To run migrations
+```
+python manage.py makemigrations mokanta_app
+python manage.py migrate
+python manage.py createsuperuser     # optional, for /admin/
+python manage.py runserver
+```
