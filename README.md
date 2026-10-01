@@ -161,3 +161,16 @@ python manage.py migrate
 python manage.py createsuperuser     # optional, for /admin/
 python manage.py runserver
 ```
+
+
+### TODO
+-Add API to prepare for Flutter app (use REST API). (already working without REST)
+-Auto delete once done playing/singing
+-Option to 
+    -clear reserved songs
+    -reserved songs can unreserve
+    -
+-Change the Web design, align it with Flutter app design.
+-
+-
+-
