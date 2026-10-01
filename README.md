@@ -163,14 +163,20 @@ python manage.py runserver
 ```
 
 
-### TODO
--Add API to prepare for Flutter app (use REST API). (already working without REST)
--Auto delete once done playing/singing
--Option to 
-    -clear reserved songs
-    -reserved songs can unreserve
-    -
--Change the Web design, align it with Flutter app design.
--
--
--
+## 📋 TODO List
+
+#### API & Backend Development
+- [x] Add API to prepare for Flutter app (Currently working without REST)
+- [ ] Implement **auto-delete** feature for songs once they are done playing/singing
+
+#### Song Queue Management
+- [ ] Add option to **clear all** reserved songs (Web & Flutter)
+- [ ] Add option to **unreserve** individual songs (Web & Flutter)
+- [ ] Display all reserved songs (Web). Fix the div for reserved_songs.
+
+#### UI/UX Design
+- [ ] Redesign the web interface to align seamlessly with the **Flutter app design**
+
+#### Future Scope
+- [ ] Think a way to pass/send the wav file and lyrics(json data) to flutter own storage so it won't stream anymore while playing karaoke. Delete the wav and lyrics after playing.
+- [ ] Option to download the songs.
