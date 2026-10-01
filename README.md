@@ -175,7 +175,7 @@ python manage.py runserver
 - [ ] Display all reserved songs (Web). Fix the div for reserved_songs.
 
 #### UI/UX Design
-- [ ] Redesign the web interface to align seamlessly with the **Flutter app design**
+- [ ] Redesign the web interface to align seamlessly with the **Flutter app design** (will do next :D)
 
 #### Future Scope
 - [ ] Think a way to pass/send the wav file and lyrics(json data) to flutter own storage so it won't stream anymore while playing karaoke. Delete the wav and lyrics after playing.
