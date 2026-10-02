@@ -1,6 +1,8 @@
 from django.contrib.auth import get_user_model
+from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
+from pathlib import Path
 
 
 class KaraokePageTests(TestCase):
@@ -22,6 +24,17 @@ class KaraokePageTests(TestCase):
 		self.assertContains(response, 'class="main_content"')
 		self.assertContains(response, 'id="player"')
 		self.assertContains(response, 'aria-current="page">Karaoke</a>')
+
+	def test_player_background_videos_are_sorted_by_filename(self):
+		response = self.client.get(reverse("karaoke_player"))
+
+		expected_videos = sorted(
+			(path.name for path in (Path(settings.BASE_DIR) / "mokanta_app" / "static" / "videos").glob("*.mp4")),
+			key=str.casefold,
+		)
+
+		self.assertEqual(response.context["background_videos"], expected_videos)
+		self.assertContains(response, 'id="background-video-playlist"')
 
 	def test_songs_page_loads_reserved_queue(self):
 		response = self.client.get(reverse("karaoke_songs"))

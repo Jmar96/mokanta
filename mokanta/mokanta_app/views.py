@@ -1,5 +1,6 @@
 # mokanta_app/views.py
 import os
+from pathlib import Path
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -31,7 +32,16 @@ def player_view(request):
 
 @login_required
 def karaoke_player_view(request):
-    return render(request, "karaoke_player.html")
+    video_directory = Path(settings.BASE_DIR) / "mokanta_app" / "static" / "videos"
+    background_videos = sorted(
+        (path.name for path in video_directory.glob("*.mp4")),
+        key=str.casefold,
+    )
+    return render(
+        request,
+        "karaoke_player.html",
+        {"background_videos": background_videos},
+    )
 
 
 def _song_list_context(request):
