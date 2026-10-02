@@ -30,7 +30,11 @@ def player_view(request):
 
 
 @login_required
-def song_list(request):
+def karaoke_player_view(request):
+    return render(request, "karaoke_player.html")
+
+
+def _song_list_context(request):
     song_items = get_song_list()
 
     # --- Search ---
@@ -41,15 +45,26 @@ def song_list(request):
             if query.lower() in name.lower()
         ]
 
-    # --- Pagination (50 per page) ---
-    paginator = Paginator(song_items, 50)
+    # --- Pagination (25 per page) ---
+    paginator = Paginator(song_items, 25)
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
 
-    context = {
+    return {
         "page_obj": page_obj,
         "query": query,
     }
+
+
+@login_required
+def karaoke_songs_view(request):
+    context = _song_list_context(request)
+    return render(request, "karaoke_songs.html", context)
+
+
+@login_required
+def song_list(request):
+    context = _song_list_context(request)
     return render(request, "song_list02.html", context)
 
 

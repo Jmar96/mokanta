@@ -1,0 +1,472 @@
+{% extends "base_template.html" %}
+{% load static %}
+{% block title %}MOKANTA | Karaoke{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/player_style.css' %}">
+<style>
+    :root {
+        --header-h: 68px;
+        --footer-h: 38px;
+        --paper: #e8dcc0;
+        --edge: #a9895f;
+        --ink: #3b2f2f;
+    }
+
+    html, body {
+        margin: 0;
+        min-height: 100%;
+    }
+
+    body {
+        padding: 0;
+    }
+
+    .mokanta-header {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 100;
+        height: var(--header-h);
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        padding: 0 28px;
+        background: var(--paper);
+        border-bottom: 2px solid var(--edge);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+        color: var(--ink);
+        text-align: left;
+    }
+
+    .brand {
+        color: var(--ink);
+        font-size: 1.35rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .primary-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .primary-nav a {
+        padding: 9px 16px;
+        border-radius: 4px;
+        color: var(--ink);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .primary-nav a:hover, .primary-nav a[aria-current="page"] {
+        background: var(--edge);
+        color: #fffdf7;
+    }
+
+    .header-actions {
+        justify-self: end;
+    }
+
+    .header-actions button {
+        cursor: pointer;
+    }
+
+    .main_content {
+        min-height: 100vh;
+        height: auto;
+        padding: calc(var(--header-h) + 8px) 12px calc(var(--footer-h) + 8px);
+        color: #eee;
+    }
+
+    .karaoke_section, .samples_section {
+        width: min(100%, 1200px);
+        margin: 0 auto;
+    }
+
+    .stage {
+        width: min(95%, 1100px);
+        max-width: 1100px;
+        height: auto;
+        aspect-ratio: 16 / 9;
+    }
+
+    .queue-controls {
+        padding: 4px 0;
+    }
+
+    .k_footer {
+        position: fixed;
+        z-index: 100;
+        inset: auto 0 0;
+        height: var(--footer-h);
+        display: grid;
+        place-items: center;
+        padding: 0 10px;
+        background: #e8dcc0;
+        color: #4a3728;
+        font-size: .85rem;
+        font-weight: 500;
+    }
+
+    @media (max-width: 620px) {
+        .mokanta-header {
+            grid-template-columns: 1fr auto;
+            grid-template-rows: 1fr 1fr;
+            height: 94px;
+            padding: 5px 12px;
+        }
+
+        :root { --header-h: 94px; }
+        .brand { grid-column: 1; grid-row: 1; }
+        .primary-nav { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+        .header-actions { grid-column: 2; grid-row: 1; }
+        .primary-nav a { padding: 6px 14px; }
+        .stage { width: 100%; }
+    }
+
+    @media (max-height: 768px) and (min-width: 621px) {
+        .stage {
+            width: auto;
+            height: calc(100vh - var(--header-h) - var(--footer-h) - 38px);
+            max-height: 90vh;
+            aspect-ratio: 16 / 9;
+        }
+    }
+</style>
+
+<header class="mokanta-header">
+    <a class="brand" href="{% url 'karaoke_player' %}">Mokanta</a>
+    <nav class="primary-nav" aria-label="Main navigation">
+        <a href="{% url 'karaoke_player' %}" aria-current="page">Karaoke</a>
+        <a id="songs-nav-link" href="{% url 'karaoke_songs' %}">Songs</a>
+    </nav>
+    <form class="header-actions" method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-default">Logout</button>
+    </form>
+</header>
+
+<div class="main_content">
+    <div class="karaoke_section">
+        <div class="stage">
+            <div id="queue"></div>
+            <div id="score" class="r_score"></div>
+            <video id="bg-video" src="/static/videos/21909_3d_hd_00.mp4" autoplay muted loop playsinline></video>
+            <div id="lyrics"></div>
+        </div>
+
+        <div class="p_control">
+            <audio id="player" controls></audio>
+        </div>
+
+        <div class="queue-controls">
+            <button id="btn-start" onclick="startQueue()">Play Reserved Song &#x1F3B5;</button>
+            <button id="btn-pause" onclick="pauseSong()">Pause &#x23F8;</button>
+            <button id="btn-next" onclick="nextSong()">Next &#9197;</button>
+            <span id="status"></span>
+        </div>
+    </div>
+
+    <!-- <div class="samples_section">
+        <div>
+            <button onclick="playSong('Abba - Gimme! Gimme! Gimme!.mid')">Gimme Gimme Gimme - Abba</button>
+            <button onclick="playSong('Alamid - Your Love.mid')">Alamid - Your Love</button>
+            <button onclick="playSong('Cueshe - Stay 1.kar')">Cueshe - Stay</button>
+            <button onclick="playSong('Eraserheads - El bimbo.kar')">Eraserheads - El bimbo</button>
+            <button onclick="playSong('Kamikazee - Huling Sayaw (No Lyrics).mid')">Kamikazee - Huling Sayaw (No Lyrics)</button>
+            <button onclick="playSong('Kitchie Nadal - Same Ground 1.mid')">Kitchie Nadal - Same Ground</button>
+            <button onclick="playSong('One Direction - Drag Me Down.mid')">One Direction - Drag Me Down</button>
+        </div>
+    </div> -->
+</div>
+
+<footer class="k_footer">created by JProyekto</footer>
+
+<script>
+    const CSRF_TOKEN = "{{ csrf_token }}";
+    const player = document.getElementById("player");
+    const bgVideo = document.getElementById("bg-video");
+    const lyricsDiv = document.getElementById("lyrics");
+    const statusEl = document.getElementById("status");
+    const queueEl = document.getElementById("queue");
+    const btnPause = document.getElementById("btn-pause");
+    const songsNavLink = document.getElementById("songs-nav-link");
+
+    let lines = [];
+    let rafId = null;
+    let activeLine = -1;
+    let isPaused = false;
+    let queueMode = false;
+    let busy = false;
+    let queueRequestPending = false;
+    let reservedPlaybackRequested = false;
+    let hasCurrentSong = false;
+
+    function updateSongsTarget() {
+        const shouldOpenInNewTab = queueRequestPending
+            || reservedPlaybackRequested
+            || hasCurrentSong;
+        if (shouldOpenInNewTab) {
+            songsNavLink.setAttribute("target", "_blank");
+        } else {
+            songsNavLink.removeAttribute("target");
+        }
+    }
+
+    function setStatus(msg) {
+        statusEl.textContent = msg;
+    }
+
+    function renderQueue(queue) {
+        queueEl.innerHTML = "";
+        if (!queue.length) return;
+        queue.forEach((item, i) => {
+            const div = document.createElement("div");
+            div.className = "queue-item";
+            const truncatedFilename = item.filename.slice(0, -4);
+            div.textContent = (i === 0 && queueMode ? "Now playing → " : "") + `${truncatedFilename} (${item.user})`;
+            queueEl.appendChild(div);
+        });
+    }
+
+    async function fetchQueue() {
+        const res = await fetch("/api/reserved/");
+        const data = await res.json();
+        return data.queue;
+    }
+
+    async function removeHead() {
+        const res = await fetch("/api/finish_song/", {
+            method: "POST",
+            headers: { "X-CSRFToken": CSRF_TOKEN }
+        });
+        const data = await res.json();
+        reservedPlaybackRequested = data.queue.length > 0;
+        updateSongsTarget();
+        return data.queue;
+    }
+
+    function stopPlayback() {
+        queueMode = false;
+        hasCurrentSong = false;
+        player.pause();
+        cancelAnimationFrame(rafId);
+        lines = [];
+        lyricsDiv.innerHTML = "";
+        updateSongsTarget();
+    }
+
+    async function playQueueFrom(queue) {
+        while (queue.length) {
+            renderQueue(queue);
+            if (await playSong(queue[0].filename, true)) {
+                renderQueue(queue);
+                setStatus("Playing reserved songs");
+                return;
+            }
+            queue = await removeHead();
+        }
+        renderQueue([]);
+        stopPlayback();
+        setStatus("No more reserved songs.");
+    }
+
+    async function startQueue() {
+        setStatus("Loading...");
+        if (busy || queueMode) return;
+        queueRequestPending = true;
+        updateSongsTarget();
+        busy = true;
+        try {
+            const queue = await fetchQueue();
+            if (queue.length === 0) {
+                reservedPlaybackRequested = false;
+                setStatus("No reserved songs.");
+                return;
+            }
+            reservedPlaybackRequested = true;
+            updateSongsTarget();
+            await playQueueFrom(queue);
+        } finally {
+            queueRequestPending = false;
+            busy = false;
+            updateSongsTarget();
+        }
+    }
+
+    async function advance() {
+        if (busy || !queueMode) return;
+        busy = true;
+        try {
+            player.pause();
+            cancelAnimationFrame(rafId);
+            const remaining = await removeHead();
+            await playQueueFrom(remaining);
+        } finally {
+            busy = false;
+        }
+    }
+
+    function pauseSong() {
+        if (!isPaused) {
+            player.pause();
+            bgVideo.pause();
+            isPaused = true;
+            btnPause.innerHTML = "Resume &#x25B6;";
+            setStatus("Paused..");
+        } else {
+            player.play().catch(err => console.warn("Play blocked:", err));
+            bgVideo.play().catch(err => console.warn("Video play blocked:", err));
+            isPaused = false;
+            btnPause.innerHTML = "Pause &#x23F8;";
+            setStatus("Resume..");
+        }
+    }
+
+    function nextSong() {
+        setStatus("Loading...");
+        if (!queueMode) {
+            setStatus("Nothing from the reserved list is playing.");
+            return;
+        }
+        advance();
+    }
+
+    player.addEventListener("ended", async () => {
+        if (busy) return;
+        busy = true;
+        await showScore(4000);
+        busy = false;
+        advance();
+    });
+
+    async function playSong(filename, fromQueue = false) {
+        queueMode = fromQueue;
+        try {
+            const response = await fetch("/api/play/" + encodeURIComponent(filename) + "/");
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            const data = await response.json();
+            player.src = data.audio;
+            player.play().catch(err => console.warn("Autoplay blocked:", err));
+            bgVideo.play().catch(err => console.warn("Video autoplay blocked:", err));
+            isPaused = false;
+            btnPause.innerHTML = "Pause &#x23F8;";
+            buildLyrics(data.lyrics || []);
+            return true;
+        } catch (err) {
+            console.error("playSong failed for", filename, err);
+            return false;
+        }
+    }
+
+    function buildLyrics(rawLyrics) {
+        lyricsDiv.innerHTML = "";
+        lyricsDiv.scrollTop = 0;
+        lines = [];
+        let currentLine = [];
+        const pushLine = () => {
+            if (currentLine.length) lines.push(currentLine);
+            currentLine = [];
+        };
+
+        rawLyrics.forEach(ev => {
+            let text = (ev.text || "").replace(/\r/g, "\n");
+            if (text.startsWith("/") || text.startsWith("\\")) {
+                pushLine();
+                text = text.slice(1);
+            }
+            text.split("\n").forEach((part, i) => {
+                if (i > 0) pushLine();
+                if (part.length) currentLine.push({ time: ev.time, text: part });
+            });
+        });
+        pushLine();
+
+        lines.forEach((syllables, lineIndex) => {
+            const lineEl = document.createElement("div");
+            lineEl.className = "line";
+            lineEl.id = "line-" + lineIndex;
+            syllables.forEach(syllable => {
+                const wrap = document.createElement("span");
+                wrap.className = "syll";
+                const base = document.createElement("span");
+                base.className = "base";
+                base.textContent = syllable.text;
+                const fill = document.createElement("span");
+                fill.className = "fill";
+                fill.textContent = syllable.text;
+                wrap.appendChild(base);
+                wrap.appendChild(fill);
+                lineEl.appendChild(wrap);
+                syllable.el = fill;
+            });
+            lyricsDiv.appendChild(lineEl);
+        });
+
+        const flat = lines.flat();
+        flat.forEach((syllable, i) => {
+            syllable.end = (i + 1 < flat.length) ? flat[i + 1].time : syllable.time + 2000;
+        });
+        startSyncLoop();
+    }
+
+    function tick() {
+        const nowMs = player.currentTime * 1000;
+        lines.forEach((syllables, lineIndex) => {
+            let lineActive = false;
+            syllables.forEach(syllable => {
+                if (nowMs < syllable.time) {
+                    syllable.el.style.width = "0%";
+                } else if (nowMs >= syllable.end) {
+                    syllable.el.style.width = "100%";
+                } else {
+                    const pct = ((nowMs - syllable.time) / (syllable.end - syllable.time)) * 100;
+                    syllable.el.style.width = pct + "%";
+                    lineActive = true;
+                }
+            });
+
+            if (lineActive && lineIndex !== activeLine) {
+                activeLine = lineIndex;
+                document.querySelectorAll(".line.active").forEach(el => el.classList.remove("active"));
+                const lineEl = document.getElementById("line-" + lineIndex);
+                lineEl.classList.add("active");
+                lyricsDiv.scrollTo({ top: lineEl.offsetTop, behavior: "smooth" });
+            }
+        });
+        if (!player.paused && !player.ended) rafId = requestAnimationFrame(tick);
+    }
+
+    function startSyncLoop() {
+        cancelAnimationFrame(rafId);
+        activeLine = -1;
+        rafId = requestAnimationFrame(tick);
+    }
+
+    player.addEventListener("play", () => {
+        hasCurrentSong = true;
+        updateSongsTarget();
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(tick);
+    });
+    player.addEventListener("pause", () => {
+        updateSongsTarget();
+        cancelAnimationFrame(rafId);
+    });
+    player.addEventListener("ended", () => {
+        hasCurrentSong = false;
+        updateSongsTarget();
+    });
+
+    function showScore(ms = 4000) {
+        const scoreEl = document.getElementById("score");
+        const score = Math.floor(Math.random() * 41) + 60;
+        scoreEl.innerHTML = `Your score<br><strong style="font-size:5rem">${score}</strong>`;
+        scoreEl.style.display = "flex";
+        return new Promise(resolve => setTimeout(() => {
+            scoreEl.style.display = "none";
+            resolve();
+        }, ms));
+    }
+</script>
+{% endblock %}

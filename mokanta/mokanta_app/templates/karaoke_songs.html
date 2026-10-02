@@ -1,0 +1,248 @@
+{% extends "base_template.html" %}
+{% block title %}MOKANTA | Songs{% endblock %}
+{% block content %}
+<style>
+    :root {
+        --header-h: 68px;
+        --footer-h: 38px;
+        --paper: #e8dcc0;
+        --edge: #a9895f;
+        --ink: #3b2f2f;
+    }
+
+    html, body { margin: 0; min-height: 100%; }
+
+    body {
+        background: #e8dcc0;
+        background-image: linear-gradient(#e4d6b4, #e4d6b4, #e8dcc0, #e8dcc0, #e8dcc0, #e4d6b4, #d6c18f);
+    }
+
+    .mokanta-header {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 100;
+        height: var(--header-h);
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        padding: 0 28px;
+        background: var(--paper);
+        border-bottom: 2px solid var(--edge);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+        color: var(--ink);
+        text-align: left;
+    }
+
+    .brand { color: var(--ink); font-size: 1.35rem; font-weight: 700; text-decoration: none; }
+    .primary-nav { display: flex; align-items: center; gap: 8px; }
+    .primary-nav a {
+        padding: 9px 16px;
+        border-radius: 4px;
+        color: var(--ink);
+        text-decoration: none;
+        font-weight: 600;
+    }
+    .primary-nav a:hover, .primary-nav a[aria-current="page"] { background: var(--edge); color: #fffdf7; }
+    .header-actions { justify-self: end; }
+
+    .main_content {
+        min-height: 100vh;
+        padding: calc(var(--header-h) + 1px) 0 calc(var(--footer-h) + 12px);
+        color: var(--ink);
+    }
+
+    .page-wrap {
+        display: grid;
+        grid-template-columns: minmax(180px, 24%) minmax(0, 52%) minmax(210px, 24%);
+        align-items: start;
+    }
+
+    .menu, .main, .right { min-width: 0; padding: 20px; }
+    .menu { text-align: center; }
+    .menu form { justify-content: center; flex-wrap: wrap; gap: 4px; }
+    .main { padding-top: 20px; }
+    .right { text-align: center; }
+    .right h2 { margin: 0 0 12px; font-size: 1.25rem; }
+    #reserved_songs { text-align: left; }
+    #reserved_list { margin: 0; padding-left: 22px; }
+    #reserved_list li { padding: 5px 0; overflow-wrap: anywhere; }
+
+    table {
+        border-collapse: separate;
+        border-spacing: 0;
+        width: 100%;
+        background: #fffdf7;
+        border-top: 1px solid #cbb994;
+        border-left: 1px solid #cbb994;
+    }
+    th, td {
+        border-right: 1px solid #cbb994;
+        border-bottom: 1px solid #cbb994;
+        padding: 8px 12px;
+        text-align: left;
+    }
+    thead th { position: sticky; top: var(--header-h); background: #e0cfa0; color: #3b2f2f; z-index: 50; }
+    tbody tr:nth-child(even) { background: #f7f0dd; }
+    tbody tr:hover { background: #eee0bd; }
+    .pagination { display: flex; justify-content: center; gap: 6px; margin: 20px 0 24px; flex-wrap: wrap; }
+    .pagination a, .pagination span {
+        padding: 6px 12px;
+        border: 1px solid #a9895f;
+        border-radius: 4px;
+        text-decoration: none;
+        color: #4a3728;
+        background: #fffdf7;
+    }
+    .pagination a:hover { background: #e0cfa0; }
+    .pagination .current { background: #a9895f; color: #fff; font-weight: bold; }
+    .result_info { text-align: center; color: #6b5842; margin-top: 8px; font-size: .9rem; }
+    .k_footer {
+        position: fixed;
+        z-index: 100;
+        inset: auto 0 0;
+        height: var(--footer-h);
+        display: grid;
+        place-items: center;
+        padding: 0 10px;
+        background: #e8dcc0;
+        color: #4a3728;
+        font-size: .85rem;
+    }
+
+    @media (max-width: 760px) {
+        .mokanta-header { grid-template-columns: 1fr auto; grid-template-rows: 1fr 1fr; height: 94px; padding: 5px 12px; }
+        :root { --header-h: 94px; }
+        .brand { grid-column: 1; grid-row: 1; }
+        .primary-nav { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+        .header-actions { grid-column: 2; grid-row: 1; }
+        .primary-nav a { padding: 6px 14px; }
+        .page-wrap { grid-template-columns: 1fr; }
+        .menu { position: sticky; top: var(--header-h); z-index: 60; padding: 10px 14px; background: var(--paper); border-bottom: 1px solid var(--edge); }
+        .main, .right { padding: 12px; }
+        .right { margin-bottom: 8px; }
+        th, td { padding: 7px 6px; }
+    }
+</style>
+
+<header class="mokanta-header">
+    <a class="brand" href="{% url 'karaoke_player' %}">Mokanta</a>
+    <nav class="primary-nav" aria-label="Main navigation">
+        <a href="{% url 'karaoke_player' %}">Karaoke</a>
+        <a href="{% url 'karaoke_songs' %}" aria-current="page">Songs</a>
+    </nav>
+    <form class="header-actions" method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-default">Logout</button>
+    </form>
+</header>
+
+<div class="main_content">
+    <div class="page-wrap">
+        <div class="menu">
+            <form method="get" action="" style="display:flex;">
+                <label for="q" style="margin-right:6px;">Search:</label>
+                <input type="text" id="q" name="q" value="{{ query }}" placeholder="e.g. Maroon 5">
+                <button type="submit" aria-label="Search">&#x1F50D;</button>
+            </form>
+        </div>
+
+        <div class="main">
+            <div class="song_l">
+                <table>
+                    <thead><tr><th>Number</th><th>Song</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for key, filename in page_obj %}
+                        <tr>
+                            <td>{{ key }}</td>
+                            <td>{{ filename|slice:":-4" }}</td>
+                            <td><button class="btn btn-default" onclick="reserveSong('{{ key }}','{{ filename|escapejs }}','{{ user.username|escapejs }}')">Reserve</button></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" style="text-align:center;">No songs found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <p class="result_info">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    ({{ page_obj.paginator.count }} song{{ page_obj.paginator.count|pluralize }} found)
+                </p>
+
+                <div class="pagination">
+                    {% if page_obj.has_previous %}
+                    <a href="?q={{ query }}&page=1">&laquo; First</a>
+                    <a href="?q={{ query }}&page={{ page_obj.previous_page_number }}">Prev</a>
+                    {% endif %}
+                    {% for num in page_obj.paginator.page_range %}
+                    {% if num == page_obj.number %}
+                    <span class="current">{{ num }}</span>
+                    {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+                    <a href="?q={{ query }}&page={{ num }}">{{ num }}</a>
+                    {% endif %}
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                    <a href="?q={{ query }}&page={{ page_obj.next_page_number }}">Next</a>
+                    <a href="?q={{ query }}&page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <aside class="right">
+            <h2>Your reserved songs</h2>
+            <div id="reserved_songs" aria-live="polite">
+                <ul id="reserved_list"><li>Loading reservations...</li></ul>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<footer class="k_footer">created by JProyekto</footer>
+
+<script>
+    async function refreshReservedSongs() {
+        const list = document.getElementById("reserved_list");
+        try {
+            const response = await fetch("/api/reserved/");
+            if (!response.ok) throw new Error("Unable to load reservations");
+            const data = await response.json();
+            list.replaceChildren();
+            if (!data.queue.length) {
+                const empty = document.createElement("li");
+                empty.textContent = "No songs reserved yet.";
+                list.appendChild(empty);
+                return;
+            }
+            data.queue.forEach(item => {
+                const entry = document.createElement("li");
+                entry.textContent = `${item.filename.slice(0, -4)} (${item.user})`;
+                list.appendChild(entry);
+            });
+        } catch (error) {
+            list.replaceChildren();
+            const entry = document.createElement("li");
+            entry.textContent = "Could not load reserved songs.";
+            list.appendChild(entry);
+            console.error(error);
+        }
+    }
+
+    async function reserveSong(songNumber, fileName, userName) {
+        try {
+            const response = await fetch(
+                "/api/reserve_song/"
+                + encodeURIComponent(songNumber) + "/"
+                + encodeURIComponent(fileName) + "/"
+                + encodeURIComponent(userName) + "/"
+            );
+            const data = await response.json();
+            if (!response.ok || data.status === "error") throw new Error(data.message || "Reservation failed");
+            await refreshReservedSongs();
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    refreshReservedSongs();
+</script>
+{% endblock %}

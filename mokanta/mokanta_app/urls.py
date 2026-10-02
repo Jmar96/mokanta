@@ -5,6 +5,8 @@ from . import views
 urlpatterns = [
     path(route="home", view=views.home, name="home"),
     path(route="mokanta", view=views.mokanta_page, name="mokanta_page"),
+    path('karaoke/', views.karaoke_player_view, name='karaoke_player'),
+    path('songs/', views.karaoke_songs_view, name='karaoke_songs'),
     path('player/', views.player_view, name='player'),
     path('songlist/', views.song_list, name='song_list'),
     path('register/', views.register_view, name='register'),
