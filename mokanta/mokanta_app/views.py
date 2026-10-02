@@ -55,8 +55,8 @@ def _song_list_context(request):
             if query.lower() in name.lower()
         ]
 
-    # --- Pagination (25 per page) ---
-    paginator = Paginator(song_items, 25)
+    # --- Pagination (50 per page) ---
+    paginator = Paginator(song_items, 50)
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
 
