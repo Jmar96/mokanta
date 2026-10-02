@@ -94,6 +94,10 @@
         padding: 4px 0;
     }
 
+    .k_status {
+        color: black;
+    }
+
     .k_footer {
         position: fixed;
         z-index: 100;
@@ -137,7 +141,7 @@
 <header class="mokanta-header">
     <a class="brand" href="{% url 'karaoke_player' %}">Mokanta</a>
     <nav class="primary-nav" aria-label="Main navigation">
-        <a href="{% url 'karaoke_player' %}" aria-current="page">Karaoke</a>
+        <a href="#" onclick="return false;" aria-current="page">Karaoke</a>
         <a id="songs-nav-link" href="{% url 'karaoke_songs' %}">Songs</a>
     </nav>
     <form class="header-actions" method="post" action="{% url 'logout' %}">
@@ -163,7 +167,7 @@
             <button id="btn-start" onclick="startQueue()">Play Reserved Song &#x1F3B5;</button>
             <button id="btn-pause" onclick="pauseSong()">Pause &#x23F8;</button>
             <button id="btn-next" onclick="nextSong()">Next &#9197;</button>
-            <span id="status"></span>
+            <span id="status" class="k_status"></span>
         </div>
     </div>
 
