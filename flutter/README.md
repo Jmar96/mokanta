@@ -2,6 +2,35 @@
 
 This is a standalone Flutter UI in `flutter/`. It uses the existing Django playback and queue endpoints; it does not change or need to be merged into the Django project.
 
+## Project Structure
+
+```text
+flutter/
+├── lib/
+│   ├── main.dart
+│   ├── models/
+│   │   ├── lyric_line.dart
+│   │   ├── playback.dart
+│   │   ├── queue_entry.dart
+│   │   └── song.dart
+│   ├── services/
+│   │   └── karaoke_api.dart
+│   └── widgets/
+│       ├── catalog_tab.dart
+│       ├── login_tab.dart
+│       └── player_tab.dart
+├── test/
+│   ├── karaoke_api_test.dart
+│   └── widget_test.dart
+├── android/              # Android app and Gradle configuration
+├── ios/                  # iOS app and Xcode project
+├── web/                  # Web entry point and assets
+├── windows/              # Windows app runner
+├── analysis_options.yaml
+├── pubspec.yaml           # Dependencies and Flutter package metadata
+└── README.md
+```
+
 ## Run
 
 Please check the directory of fluidsynth and ffmpeg in `audio_engine.py`.

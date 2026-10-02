@@ -107,6 +107,7 @@
         background: #e8dcc0;
         color: #4a3728;
         font-size: .85rem;
+        font-weight: 600;
     }
 
     @media (max-width: 760px) {
@@ -215,7 +216,7 @@
             }
             data.queue.forEach(item => {
                 const entry = document.createElement("li");
-                entry.textContent = `${item.filename.slice(0, -4)} (${item.user})`;
+                entry.textContent = `${item.filename.slice(0, -4)}`;
                 list.appendChild(entry);
             });
         } catch (error) {
