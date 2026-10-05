@@ -21,6 +21,10 @@ _WATERMARK_KEYWORDS = (
     '@gmail',
     'quantum',
     'vertrie',
+    'program',
+    'programmed by',
+    'www.',
+    'http://',
 )
 
 
