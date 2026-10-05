@@ -25,6 +25,18 @@ _WATERMARK_KEYWORDS = (
     'programmed by',
     'www.',
     'http://',
+    'sequence',
+    'sequenced by',
+    'midi',
+    'midi karaoke',
+    'midi file',
+    'midi karaoke file',
+    'midi karaoke song',
+    'midi karaoke track',
+    'midi karaoke version',
+    'midi karaoke music',
+    'remix',
+    'remixed by',
 )
 
 
