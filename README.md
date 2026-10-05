@@ -312,6 +312,7 @@ Mokanta is a prototype created for educational and development purposes and is *
 
 WAV Auto delete once done playing/singing
 web demo | Disable buttons if status is loading
+add loggers to detect successfuls and errors
 
 
 #### Bugs:
