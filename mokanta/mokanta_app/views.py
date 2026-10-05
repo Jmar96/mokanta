@@ -25,7 +25,7 @@ def mokanta_page(request):
     return render(request=request, template_name="player.html")
 
 
-@login_required
+# @login_required
 def player_view(request):
     return render(request, 'player.html')
 
@@ -72,7 +72,7 @@ def karaoke_songs_view(request):
     return render(request, "karaoke_songs.html", context)
 
 
-@login_required
+# @login_required
 def song_list(request):
     context = _song_list_context(request)
     return render(request, "song_list02.html", context)
