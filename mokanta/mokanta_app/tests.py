@@ -37,6 +37,20 @@ class KaraokePageTests(TestCase):
 		self.assertEqual(response.context["background_videos"], expected_videos)
 		self.assertContains(response, 'id="background-video-playlist"')
 
+	def test_mokanta_player_uses_sorted_background_video_playlist(self):
+		response = self.client.get(reverse("mokanta_page"))
+
+		expected_videos = sorted(
+			(path.name for path in (Path(settings.BASE_DIR) / "mokanta_app" / "static" / "videos").glob("*.mp4")),
+			key=str.casefold,
+		)
+
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(response.context["background_videos"], expected_videos)
+		self.assertContains(response, 'id="background-video-playlist"')
+		self.assertContains(response, "10 * 60 * 1000")
+		self.assertContains(response, 'bgVideo.addEventListener("pause", pauseBackgroundVideoTimer)')
+
 	def test_songs_page_loads_reserved_queue(self):
 		response = self.client.get(reverse("karaoke_songs"))
 

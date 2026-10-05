@@ -16,7 +16,7 @@
                 <!-- Shows the current reserved list: first item = now playing -->
                 <div id="queue"></div>
                 <div id="score" class="r_score"></div>
-                <video id="bg-video" src="/static/videos/bgv01_3D.mp4" autoplay muted loop playsinline></video>
+                <video id="bg-video" autoplay muted loop playsinline></video>
                 <div id="lyrics"></div>
         
             </div>
@@ -57,6 +57,7 @@
 
     </div>
 
+    {{ background_videos|json_script:"background-video-playlist" }}
     <script>
         const CSRF_TOKEN = "{{ csrf_token }}";
 
@@ -66,6 +67,9 @@
         const statusEl = document.getElementById("status");
         const queueEl = document.getElementById("queue");
         const btnPause = document.getElementById("btn-pause");
+        const backgroundVideos = JSON.parse(document.getElementById("background-video-playlist").textContent);
+        const backgroundVideoBaseUrl = new URL("{% static 'videos/' %}", window.location.origin + "/").href;
+        const BACKGROUND_VIDEO_SLOT_MS = 10 * 60 * 1000;
 
         let lines = [];   // array of syllable-arrays: [{time, end, text, el}]
         let rafId = null;
@@ -74,6 +78,44 @@
 
         let queueMode = false;  // true only while a *reserved* song is playing
         let busy = false;       // blocks double-advance (ended event + Next click)
+        let backgroundVideoIndex = 0;
+        let backgroundVideoTimeRemaining = BACKGROUND_VIDEO_SLOT_MS;
+        let backgroundVideoTimer = null;
+        let backgroundVideoTimerStartedAt = null;
+
+        function pauseBackgroundVideoTimer() {
+            if (backgroundVideoTimer === null) return;
+            clearTimeout(backgroundVideoTimer);
+            backgroundVideoTimer = null;
+            backgroundVideoTimeRemaining = Math.max(
+                0,
+                backgroundVideoTimeRemaining - (Date.now() - backgroundVideoTimerStartedAt)
+            );
+            backgroundVideoTimerStartedAt = null;
+        }
+
+        function startBackgroundVideoTimer() {
+            if (!backgroundVideos.length || bgVideo.paused || bgVideo.ended || backgroundVideoTimer !== null) return;
+            backgroundVideoTimerStartedAt = Date.now();
+            backgroundVideoTimer = setTimeout(advanceBackgroundVideo, backgroundVideoTimeRemaining);
+        }
+
+        function advanceBackgroundVideo() {
+            pauseBackgroundVideoTimer();
+            if (!backgroundVideos.length || bgVideo.paused || bgVideo.ended) return;
+
+            backgroundVideoIndex = (backgroundVideoIndex + 1) % backgroundVideos.length;
+            backgroundVideoTimeRemaining = BACKGROUND_VIDEO_SLOT_MS;
+            bgVideo.src = backgroundVideoBaseUrl + encodeURIComponent(backgroundVideos[backgroundVideoIndex]);
+            bgVideo.load();
+            bgVideo.play().catch(err => console.warn("Background video playback blocked:", err));
+        }
+
+        function startBackgroundVideoPlaylist() {
+            if (!backgroundVideos.length) return;
+            bgVideo.src = backgroundVideoBaseUrl + encodeURIComponent(backgroundVideos[backgroundVideoIndex]);
+            bgVideo.play().catch(err => console.warn("Background video autoplay blocked:", err));
+        }
 
         // ---------------------------------------------------------------
         // Reserved queue
@@ -176,6 +218,7 @@
             if (!isPaused) {
                 player.pause();
                 bgVideo.pause();
+                pauseBackgroundVideoTimer();
                 isPaused = true;
                 btnPause.innerHTML = "Resume &#x25B6;";
                 setStatus("Paused..");
@@ -345,6 +388,12 @@
             rafId = requestAnimationFrame(tick);
         });
         player.addEventListener("pause", () => cancelAnimationFrame(rafId));
+
+        bgVideo.addEventListener("playing", startBackgroundVideoTimer);
+        bgVideo.addEventListener("pause", pauseBackgroundVideoTimer);
+        bgVideo.addEventListener("waiting", pauseBackgroundVideoTimer);
+        bgVideo.addEventListener("stalled", pauseBackgroundVideoTimer);
+        startBackgroundVideoPlaylist();
 
         // Shows a random score for `ms` milliseconds, then resolves.
         function showScore(ms = 4000) {

@@ -20,27 +20,38 @@ def home(request):
     return HttpResponse("hello")
 
 
+def _get_background_videos():
+    video_directory = Path(settings.BASE_DIR) / "mokanta_app" / "static" / "videos"
+    return sorted(
+        (path.name for path in video_directory.glob("*.mp4")),
+        key=str.casefold,
+    )
+
+
 @login_required
 def mokanta_page(request):
-    return render(request=request, template_name="player.html")
+    return render(
+        request=request,
+        template_name="player.html",
+        context={"background_videos": _get_background_videos()},
+    )
 
 
 # @login_required
 def player_view(request):
-    return render(request, 'player.html')
+    return render(
+        request,
+        "player.html",
+        {"background_videos": _get_background_videos()},
+    )
 
 
 @login_required
 def karaoke_player_view(request):
-    video_directory = Path(settings.BASE_DIR) / "mokanta_app" / "static" / "videos"
-    background_videos = sorted(
-        (path.name for path in video_directory.glob("*.mp4")),
-        key=str.casefold,
-    )
     return render(
         request,
         "karaoke_player.html",
-        {"background_videos": background_videos},
+        {"background_videos": _get_background_videos()},
     )
 
 
