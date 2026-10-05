@@ -74,8 +74,30 @@ def karaoke_songs_view(request):
 
 # @login_required
 def song_list(request):
-    context = _song_list_context(request)
+    nickname = request.session.get("demo_nickname", "")
+    nickname_error = ""
+
+    if request.method == "POST":
+        nickname = request.POST.get("nickname", "").strip()
+        if not nickname:
+            nickname_error = "Please enter a nickname."
+        elif len(nickname) > 32:
+            nickname_error = "Nicknames must be 32 characters or fewer."
+        else:
+            request.session["demo_nickname"] = nickname
+            request.session.set_expiry(60 * 60 * 24 * 365)
+            return redirect("demo_song_list")
+
+    context = {"nickname": nickname, "nickname_error": nickname_error}
+    if nickname:
+        context.update(_song_list_context(request))
     return render(request, "song_list02.html", context)
+
+
+@require_POST
+def demo_logout_view(request):
+    request.session.pop("demo_nickname", None)
+    return redirect("demo_song_list")
 
 
 # ---------------------------------------------------------------

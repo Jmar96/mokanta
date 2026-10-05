@@ -188,11 +188,12 @@
     }
 </style>
 
+{% if nickname %}
 <div class="header">
     <h1>Song List</h1>
-    <form method="post" action="{% url 'logout' %}">
+    <form method="post" action="{% url 'demo_logout' %}">
         {% csrf_token %}
-        <button type="submit" class="btn btn-default">Logout ({{ user.username }})</button>
+        <button type="submit" class="btn btn-default">Logout ({{ nickname }})</button>
     </form>
 </div>
 
@@ -221,8 +222,8 @@
                         <td>{{ key }}</td>
                         <td>{{ filename|slice:":-4" }}</td>
                         <td>
-                            <button class="btn btn-default"
-                                onclick="reserveSong('{{ key }}','{{ filename|escapejs }}','{{ user.username|escapejs }}')">
+                            <button class="btn btn-default reserve-song"
+                                data-song-number="{{ key }}" data-file-name="{{ filename }}">
                                 Reserve
                             </button>
                         </td>
@@ -263,9 +264,9 @@
     </div>
 
     <div class="right">
-        <h1>Your reserved songs:</h1>
+        <h1>Reserved songs:</h1>
         <div id="reserved_songs">
-            <ul id="reserved_list"></ul>
+            <ul id="reserved_list"><li>Loading reservations...</li></ul>
         </div>
 
     </div>
@@ -276,24 +277,85 @@
 </div>
 
 <script>
-    async function reserveSong(songNumber, fileName, userName) {
-        const response = await fetch(
-            "/api/reserve_song/"
-            + encodeURIComponent(songNumber) + "/"
-            + encodeURIComponent(fileName) + "/"
-            + encodeURIComponent(userName) + "/"
-        );
-        const data = await response.json();
-        alert(JSON.stringify(data));
-
-        // append reserved song sa list
+    async function refreshReservedSongs() {
         const list = document.getElementById("reserved_list");
-        const li = document.createElement("li");
+        try {
+            const response = await fetch("/api/reserved/");
+            if (!response.ok) throw new Error("Unable to load reservations.");
 
-        let truncated = fileName.slice(0, -4); // tanggalin last 4 chars
-        li.textContent = `${truncated}`;
-        list.appendChild(li);
+            const data = await response.json();
+            list.replaceChildren();
+            if (!data.queue.length) {
+                const empty = document.createElement("li");
+                empty.textContent = "No songs reserved yet.";
+                list.appendChild(empty);
+                return;
+            }
+
+            data.queue.forEach((item) => {
+                const entry = document.createElement("li");
+                entry.textContent = `${item.filename.slice(0, -4)} — reserved by ${item.user}`;
+                list.appendChild(entry);
+            });
+        } catch (error) {
+            list.replaceChildren();
+            const entry = document.createElement("li");
+            entry.textContent = "Could not load reserved songs.";
+            list.appendChild(entry);
+            console.error(error);
+        }
     }
 
+    async function reserveSong(songNumber, fileName) {
+        try {
+            const response = await fetch(
+                "/api/demo_reserve_song/"
+                + encodeURIComponent(songNumber) + "/"
+                + encodeURIComponent(fileName) + "/",
+                {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": document.querySelector(
+                            'input[name="csrfmiddlewaretoken"]'
+                        ).value
+                    }
+                }
+            );
+            const data = await response.json();
+            if (!response.ok) {
+                alert(data.message || "Could not reserve this song.");
+                return;
+            }
+
+            await refreshReservedSongs();
+        } catch (error) {
+            alert("Could not reserve this song. Please check your connection and try again.");
+            console.error(error);
+        }
+    }
+
+    document.querySelectorAll(".reserve-song").forEach((button) => {
+        button.addEventListener("click", () => {
+            reserveSong(button.dataset.songNumber, button.dataset.fileName);
+        });
+    });
+    refreshReservedSongs();
+    window.setInterval(refreshReservedSongs, 10000);
 </script>
+{% else %}
+<main style="max-width: 420px; margin: 15vh auto; padding: 24px; text-align: center;">
+    <h1>Welcome to Mokanta</h1>
+    <p>Enter a nickname to browse songs and make reservations.</p>
+    {% if nickname_error %}
+    <p role="alert" style="color: #b00020;">{{ nickname_error }}</p>
+    {% endif %}
+    <form method="post">
+        {% csrf_token %}
+        <label for="nickname">Nickname</label>
+        <input id="nickname" name="nickname" type="text" maxlength="32"
+            autocomplete="nickname" required autofocus>
+        <button class="btn btn-default" type="submit">Continue</button>
+    </form>
+</main>
+{% endif %}
 {% endblock %}

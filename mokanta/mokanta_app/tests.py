@@ -3,6 +3,7 @@ from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
 from pathlib import Path
+from mokanta_app.database import get_reserved_songs, remove_all_reserved
 
 
 class KaraokePageTests(TestCase):
@@ -44,3 +45,60 @@ class KaraokePageTests(TestCase):
 		self.assertContains(response, 'id="reserved_songs"')
 		self.assertContains(response, 'fetch("/api/reserved/")')
 		self.assertContains(response, 'aria-current="page">Songs</a>')
+
+
+class DemoSongListTests(TestCase):
+	def setUp(self):
+		remove_all_reserved()
+
+	def tearDown(self):
+		remove_all_reserved()
+
+	def test_song_list_prompts_for_nickname(self):
+		response = self.client.get(reverse("demo_song_list"))
+
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, 'name="nickname"')
+		self.assertContains(response, "Enter a nickname")
+		self.assertNotContains(response, "No songs found.")
+
+	def test_nickname_persists_in_session_and_logout_clears_it(self):
+		response = self.client.post(
+			reverse("demo_song_list"),
+			{"nickname": "Mika"},
+		)
+
+		self.assertRedirects(response, reverse("demo_song_list"))
+		self.assertEqual(self.client.session["demo_nickname"], "Mika")
+		self.assertEqual(self.client.session.get_expiry_age(), 60 * 60 * 24 * 365)
+		self.assertContains(self.client.get(reverse("demo_song_list")), "Logout (Mika)")
+
+		response = self.client.post(reverse("demo_logout"))
+
+		self.assertRedirects(response, reverse("demo_song_list"))
+		self.assertNotIn("demo_nickname", self.client.session)
+
+	def test_reservation_uses_nickname_from_session(self):
+		self.client.post(reverse("demo_song_list"), {"nickname": "Mika"})
+
+		response = self.client.post(
+			reverse("demo_reserve_song", args=["00001", "sample.mid"]),
+		)
+
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(
+			get_reserved_songs(),
+			[("00001", "sample.mid", "Mika")],
+		)
+		self.assertEqual(
+			self.client.get(reverse("reserved_songs")).json()["queue"],
+			[{"number": "00001", "filename": "sample.mid", "user": "Mika"}],
+		)
+
+	def test_reservation_requires_a_nickname(self):
+		response = self.client.post(
+			reverse("demo_reserve_song", args=["00001", "sample.mid"]),
+		)
+
+		self.assertEqual(response.status_code, 401)
+		self.assertEqual(get_reserved_songs(), [])

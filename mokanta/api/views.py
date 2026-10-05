@@ -9,6 +9,22 @@ from django.views.decorators.http import require_POST
 from mokanta_app.database import reserve_Song, get_reserved_songs, remove_finished_song
 
 
+@require_POST
+def reserve_demo_song(request, songNumber, fileName):
+    nickname = request.session.get("demo_nickname")
+    if not nickname:
+        return JsonResponse(
+            {"status": "error", "message": "Enter a nickname before reserving a song."},
+            status=401,
+        )
+
+    reserve_Song(songNumber, fileName, nickname)
+    return JsonResponse({
+        "status": "success",
+        "message": f"{songNumber} reserved by {nickname}",
+    })
+
+
 def play_song(request, filename):
     file_path = os.path.join(settings.MEDIA_ROOT, "..", "midi_files", filename)
     parsed = parse_midi(file_path)
