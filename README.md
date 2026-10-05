@@ -305,3 +305,16 @@ Each part of the project has its own README with more details:
 ## Disclaimer
 
 Mokanta is a prototype created for educational and development purposes and is **not intended for production use yet**. Karaoke songs are usually copyrighted. Before turning this project into a commercial product, make sure you have the proper music and lyrics licenses for any songs you distribute or play publicly.
+
+
+---
+## TODO
+
+WAV Auto delete once done playing/singing
+web demo | Disable buttons if status is loading
+
+
+#### Bugs:
+web demo | reserved songs suddenly gone after clicking next button
+web demo | after clicking the next button and there's no reserved songs and Pause and Resume is clicked, it suddenly played the previous song (maybe need to add Stop Button), don't know exactly what happen it suddenly happen.
+some lyrics are doubled/tripled (maybe it's the midi file)

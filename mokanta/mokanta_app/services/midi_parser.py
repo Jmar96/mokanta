@@ -37,6 +37,8 @@ _WATERMARK_KEYWORDS = (
     'midi karaoke music',
     'remix',
     'remixed by',
+    'toto',
+    '{',
 )
 
 
