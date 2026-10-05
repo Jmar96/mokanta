@@ -310,12 +310,21 @@ Mokanta is a prototype created for educational and development purposes and is *
 ---
 ## TODO
 
-WAV Auto delete once done playing/singing
-web demo | Disable buttons if status is loading
-add loggers to detect successfuls and errors
+#### MOBILE & WEB
+- WAV Auto delete once done playing/singing
+- add loggers to detect successfuls and errors
+- some lyrics are doubled/tripled (maybe it's the midi file)
+
+#### MOBILE
+- 
+
+#### WEB
+- Disable buttons if processing or status is loading
+- once there's reserved song automatically play it or check every 3 seconds if there's reserved songs, play if there is
+- add backgound music for the score
+- adjust score 70 is the lowest
 
 
-#### Bugs:
+### Bugs:
 web demo | reserved songs suddenly gone after clicking next button
 web demo | after clicking the next button and there's no reserved songs and Pause and Resume is clicked, it suddenly played the previous song (maybe need to add Stop Button), don't know exactly what happen it suddenly happen.
-some lyrics are doubled/tripled (maybe it's the midi file)
