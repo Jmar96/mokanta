@@ -211,6 +211,7 @@
     let midiProcessing = false;
     let queueMode = false;
     let reservedQueueLength = 0;
+    let currentAudioFilename = null;
     let reservedSongPollTimer = null;
     const RESERVED_SONG_POLL_INTERVAL_MS = 3000;
     let busy = false;
@@ -295,6 +296,26 @@
         if (reservedSongPollTimer === null) return;
         clearInterval(reservedSongPollTimer);
         reservedSongPollTimer = null;
+    }
+
+    async function deleteCurrentAudio() {
+        if (!currentAudioFilename) return;
+        const filename = currentAudioFilename;
+        currentAudioFilename = null;
+        try {
+            const response = await fetch("/api/delete_audio/", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": CSRF_TOKEN,
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: new URLSearchParams({ filename })
+            });
+            if (!response.ok) throw new Error("HTTP " + response.status);
+        } catch (err) {
+            if (currentAudioFilename === null) currentAudioFilename = filename;
+            console.error("Failed to delete generated audio", filename, err);
+        }
     }
 
     function renderQueue(queue) {
@@ -390,6 +411,7 @@
         busy = true;
         try {
             player.pause();
+            await deleteCurrentAudio();
             cancelAnimationFrame(rafId);
             const remaining = await removeHead();
             await playQueueFrom(remaining);
@@ -428,13 +450,16 @@
         advance();
     }
 
-    function stopSong() {
+    async function stopSong() {
         if (busy || !hasCurrentSong) return;
         if (queueMode) {
             setStatus("Loading...");
             advance();
             return;
         }
+        setStatus("Loading...");
+        player.pause();
+        await deleteCurrentAudio();
         stopPlayback();
         setStatus("Playback stopped.");
         pollReservedSongs();
@@ -443,6 +468,7 @@
     player.addEventListener("ended", async () => {
         if (busy) return;
         busy = true;
+        await deleteCurrentAudio();
         await showScore(4000);
         busy = false;
         if (queueMode) {
@@ -457,9 +483,11 @@
         midiProcessing = true;
         updateButtonStates();
         try {
+            await deleteCurrentAudio();
             const response = await fetch("/api/play/" + encodeURIComponent(filename) + "/");
             if (!response.ok) throw new Error("HTTP " + response.status);
             const data = await response.json();
+            currentAudioFilename = data.audio_file;
             player.src = data.audio;
             player.play().catch(err => console.warn("Autoplay blocked:", err));
             bgVideo.play().catch(err => console.warn("Video autoplay blocked:", err));

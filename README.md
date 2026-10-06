@@ -311,7 +311,7 @@ Mokanta is a prototype created for educational and development purposes and is *
 ## TODO
 
 #### MOBILE & WEB
-- WAV Auto delete once done playing/singing
+- [DONE] WAV Auto delete once done playing/singing
 - add loggers to detect successfuls and errors
 - some lyrics are doubled/tripled (maybe it's the midi file)
 
@@ -324,9 +324,8 @@ Mokanta is a prototype created for educational and development purposes and is *
 - [DONE] Disable next button if there's no more reserved songs.
 - [DONE] Add stop button, 
 - add backgound music for the score
-- adjust score 70 is the lowest
+- [DONE] adjust score 70 is the lowest
 
 
 ### Bugs:
-- web demo | reserved songs suddenly gone after clicking next button
-- web demo | after clicking the next button and there's no reserved songs and Pause and Resume is clicked, it suddenly played the previous song (maybe need to add Stop Button), don't know exactly what happen it suddenly happen.
+- web demo | after clicking the next button and there's no reserved songs and Pause and Resume is clicked, it suddenly played the previous song (maybe need to add Stop Button), don't know exactly what happen as it suddenly happen.

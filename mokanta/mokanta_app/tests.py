@@ -1,8 +1,10 @@
 from django.contrib.auth import get_user_model
 from django.conf import settings
 from django.test import TestCase
+from django.test import override_settings
 from django.urls import reverse
 from pathlib import Path
+import tempfile
 from mokanta_app.database import get_reserved_songs, remove_all_reserved
 
 
@@ -116,3 +118,38 @@ class DemoSongListTests(TestCase):
 
 		self.assertEqual(response.status_code, 401)
 		self.assertEqual(get_reserved_songs(), [])
+
+
+class GeneratedAudioCleanupTests(TestCase):
+	def setUp(self):
+		self.media_dir = tempfile.TemporaryDirectory()
+		self.addCleanup(self.media_dir.cleanup)
+		self.media_root_override = override_settings(MEDIA_ROOT=Path(self.media_dir.name))
+		self.media_root_override.enable()
+		self.addCleanup(self.media_root_override.disable)
+
+	def test_delete_generated_audio_removes_only_named_wav(self):
+		filename = "boosted_20261006_142421_a1b2c3.wav"
+		audio_path = Path(self.media_dir.name) / filename
+		audio_path.write_bytes(b"wav data")
+
+		response = self.client.post(
+			reverse("delete_generated_audio"),
+			{"filename": filename},
+		)
+
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(response.json(), {"status": "deleted"})
+		self.assertFalse(audio_path.exists())
+
+	def test_delete_generated_audio_rejects_untrusted_filename(self):
+		other_path = Path(self.media_dir.name) / "keep.wav"
+		other_path.write_bytes(b"keep")
+
+		response = self.client.post(
+			reverse("delete_generated_audio"),
+			{"filename": "../keep.wav"},
+		)
+
+		self.assertEqual(response.status_code, 400)
+		self.assertTrue(other_path.exists())
