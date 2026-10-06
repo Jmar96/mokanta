@@ -79,7 +79,10 @@
         let midiProcessing = false;
 
         let queueMode = false;  // true only while a *reserved* song is playing
+        let hasCurrentSong = false;
         let busy = false;       // blocks double-advance (ended event + Next click)
+        let reservedSongPollTimer = null;
+        const RESERVED_SONG_POLL_INTERVAL_MS = 3000;
         let backgroundVideoIndex = 0;
         let backgroundVideoTimeRemaining = BACKGROUND_VIDEO_SLOT_MS;
         let backgroundVideoTimer = null;
@@ -132,6 +135,22 @@
         function setStatus(msg) {
             statusEl.textContent = msg;
             updateButtonStates();
+        }
+
+        function pollReservedSongs() {
+            if (busy || queueMode || hasCurrentSong || !player.paused) return;
+            startQueue();
+        }
+
+        function startReservedSongPolling() {
+            if (reservedSongPollTimer !== null || busy || queueMode || hasCurrentSong || !player.paused) return;
+            reservedSongPollTimer = setInterval(pollReservedSongs, RESERVED_SONG_POLL_INTERVAL_MS);
+        }
+
+        function stopReservedSongPolling() {
+            if (reservedSongPollTimer === null) return;
+            clearInterval(reservedSongPollTimer);
+            reservedSongPollTimer = null;
         }
 
         function renderQueue(queue) {
@@ -206,6 +225,7 @@
                 setStatus("Unable to load reserved songs.");
             } finally {
                 busy = false;
+                startReservedSongPolling();
             }
         }
 
@@ -224,6 +244,7 @@
                 setStatus("Unable to advance to the next song.");
             } finally {
                 busy = false;
+                startReservedSongPolling();
             }
         }
 
@@ -258,6 +279,8 @@
         }
 
         player.addEventListener("ended", async () => {
+            hasCurrentSong = false;
+            if (!queueMode) startReservedSongPolling();
             if (busy) return;
             busy = true;               // blocks Next while the score is showing
             await showScore(4000);
@@ -406,6 +429,8 @@
         // Registered once (previously these were re-added on every song,
         // which stacked up duplicate listeners).
         player.addEventListener("play", () => {
+            hasCurrentSong = true;
+            stopReservedSongPolling();
             cancelAnimationFrame(rafId);
             rafId = requestAnimationFrame(tick);
         });
@@ -416,6 +441,8 @@
         bgVideo.addEventListener("waiting", pauseBackgroundVideoTimer);
         bgVideo.addEventListener("stalled", pauseBackgroundVideoTimer);
         startBackgroundVideoPlaylist();
+        pollReservedSongs();
+        startReservedSongPolling();
 
         // Shows a random score for `ms` milliseconds, then resolves.
         function showScore(ms = 4000) {

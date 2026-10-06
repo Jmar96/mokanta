@@ -207,6 +207,8 @@
     let isPaused = false;
     let midiProcessing = false;
     let queueMode = false;
+    let reservedSongPollTimer = null;
+    const RESERVED_SONG_POLL_INTERVAL_MS = 3000;
     let busy = false;
     let queueRequestPending = false;
     let reservedPlaybackRequested = false;
@@ -271,6 +273,22 @@
     function setStatus(msg) {
         statusEl.textContent = msg;
         updateButtonStates();
+    }
+
+    function pollReservedSongs() {
+        if (busy || queueMode || hasCurrentSong || !player.paused) return;
+        startQueue();
+    }
+
+    function startReservedSongPolling() {
+        if (reservedSongPollTimer !== null || busy || queueMode || hasCurrentSong || !player.paused) return;
+        reservedSongPollTimer = setInterval(pollReservedSongs, RESERVED_SONG_POLL_INTERVAL_MS);
+    }
+
+    function stopReservedSongPolling() {
+        if (reservedSongPollTimer === null) return;
+        clearInterval(reservedSongPollTimer);
+        reservedSongPollTimer = null;
     }
 
     function renderQueue(queue) {
@@ -350,6 +368,7 @@
             queueRequestPending = false;
             busy = false;
             updateSongsTarget();
+            startReservedSongPolling();
         }
     }
 
@@ -366,6 +385,7 @@
             setStatus("Unable to advance to the next song.");
         } finally {
             busy = false;
+            startReservedSongPolling();
         }
     }
 
@@ -400,7 +420,11 @@
         busy = true;
         await showScore(4000);
         busy = false;
-        advance();
+        if (queueMode) {
+            advance();
+        } else {
+            startReservedSongPolling();
+        }
     });
 
     async function playSong(filename, fromQueue = false) {
@@ -513,6 +537,7 @@
 
     player.addEventListener("play", () => {
         hasCurrentSong = true;
+        stopReservedSongPolling();
         updateSongsTarget();
         cancelAnimationFrame(rafId);
         rafId = requestAnimationFrame(tick);
@@ -531,6 +556,8 @@
     bgVideo.addEventListener("waiting", pauseBackgroundVideoTimer);
     bgVideo.addEventListener("stalled", pauseBackgroundVideoTimer);
     startBackgroundVideoPlaylist();
+    pollReservedSongs();
+    startReservedSongPolling();
 
     function showScore(ms = 4000) {
         const scoreEl = document.getElementById("score");
