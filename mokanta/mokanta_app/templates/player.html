@@ -67,6 +67,7 @@
         const statusEl = document.getElementById("status");
         const queueEl = document.getElementById("queue");
         const btnPause = document.getElementById("btn-pause");
+        const btnNext = document.getElementById("btn-next");
         const buttons = document.querySelectorAll("button");
         const backgroundVideos = JSON.parse(document.getElementById("background-video-playlist").textContent);
         const backgroundVideoBaseUrl = new URL("{% static 'videos/' %}", window.location.origin + "/").href;
@@ -79,6 +80,7 @@
         let midiProcessing = false;
 
         let queueMode = false;  // true only while a *reserved* song is playing
+        let reservedQueueLength = 0;
         let hasCurrentSong = false;
         let busy = false;       // blocks double-advance (ended event + Next click)
         let reservedSongPollTimer = null;
@@ -130,6 +132,7 @@
             buttons.forEach(button => {
                 button.disabled = midiProcessing || loading;
             });
+            btnNext.disabled = midiProcessing || loading || !queueMode || reservedQueueLength <= 1;
         }
 
         function setStatus(msg) {
@@ -155,6 +158,8 @@
 
         function renderQueue(queue) {
             queueEl.innerHTML = "";
+            reservedQueueLength = queue.length;
+            updateButtonStates();
             if (!queue.length) return;
 
             queue.forEach((item, i) => {
@@ -169,6 +174,8 @@
         async function fetchQueue() {
             const res = await fetch("/api/reserved/");
             const data = await res.json();
+            reservedQueueLength = data.queue.length;
+            updateButtonStates();
             return data.queue;
         }
 
@@ -180,6 +187,8 @@
                 headers: { "X-CSRFToken": CSRF_TOKEN }
             });
             const data = await res.json();
+            reservedQueueLength = data.queue.length;
+            updateButtonStates();
             return data.queue;
         }
 
@@ -441,6 +450,7 @@
         bgVideo.addEventListener("waiting", pauseBackgroundVideoTimer);
         bgVideo.addEventListener("stalled", pauseBackgroundVideoTimer);
         startBackgroundVideoPlaylist();
+        updateButtonStates();
         pollReservedSongs();
         startReservedSongPolling();
 
