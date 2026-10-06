@@ -167,6 +167,7 @@
             <button id="btn-start" onclick="startQueue()">Play Reserved Song &#x1F3B5;</button>
             <button id="btn-pause" onclick="pauseSong()">Pause &#x23F8;</button>
             <button id="btn-next" onclick="nextSong()">Next &#9197;</button>
+            <button id="btn-stop" onclick="stopSong()">Stop &#x23F9;</button>
             <span id="status" class="k_status"></span>
         </div>
     </div>
@@ -196,6 +197,7 @@
     const queueEl = document.getElementById("queue");
     const btnPause = document.getElementById("btn-pause");
     const btnNext = document.getElementById("btn-next");
+    const btnStop = document.getElementById("btn-stop");
     const buttons = document.querySelectorAll("button");
     const songsNavLink = document.getElementById("songs-nav-link");
     const backgroundVideos = JSON.parse(document.getElementById("background-video-playlist").textContent);
@@ -271,6 +273,7 @@
             button.disabled = midiProcessing || loading;
         });
         btnNext.disabled = midiProcessing || loading || !queueMode || reservedQueueLength <= 1;
+        btnStop.disabled = midiProcessing || loading || !hasCurrentSong;
     }
 
     function setStatus(msg) {
@@ -337,6 +340,7 @@
         lines = [];
         lyricsDiv.innerHTML = "";
         updateSongsTarget();
+        updateButtonStates();
     }
 
     async function playQueueFrom(queue) {
@@ -422,6 +426,18 @@
             return;
         }
         advance();
+    }
+
+    function stopSong() {
+        if (busy || !hasCurrentSong) return;
+        if (queueMode) {
+            setStatus("Loading...");
+            advance();
+            return;
+        }
+        stopPlayback();
+        setStatus("Playback stopped.");
+        pollReservedSongs();
     }
 
     player.addEventListener("ended", async () => {
@@ -548,6 +564,7 @@
         hasCurrentSong = true;
         stopReservedSongPolling();
         updateSongsTarget();
+        updateButtonStates();
         cancelAnimationFrame(rafId);
         rafId = requestAnimationFrame(tick);
     });
@@ -558,6 +575,7 @@
     player.addEventListener("ended", () => {
         hasCurrentSong = false;
         updateSongsTarget();
+        updateButtonStates();
     });
 
     bgVideo.addEventListener("playing", startBackgroundVideoTimer);
@@ -571,7 +589,7 @@
 
     function showScore(ms = 4000) {
         const scoreEl = document.getElementById("score");
-        const score = Math.floor(Math.random() * 41) + 60;
+        const score = Math.floor(Math.random() * 31) + 70; // 70–100
         scoreEl.innerHTML = `Your score<br><strong style="font-size:5rem">${score}</strong>`;
         scoreEl.style.display = "flex";
         return new Promise(resolve => setTimeout(() => {

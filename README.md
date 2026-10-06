@@ -321,7 +321,8 @@ Mokanta is a prototype created for educational and development purposes and is *
 #### WEB
 - [DONE] Disable buttons if processing or status is loading
 - [DONE] once there's reserved song automatically play it or check every 3 seconds if there's reserved songs, play if there is
-- Disable next button if there's no more reserved songs.
+- [DONE] Disable next button if there's no more reserved songs.
+- [DONE] Add stop button, 
 - add backgound music for the score
 - adjust score 70 is the lowest
 
