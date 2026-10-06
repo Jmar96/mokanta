@@ -195,6 +195,7 @@
     const statusEl = document.getElementById("status");
     const queueEl = document.getElementById("queue");
     const btnPause = document.getElementById("btn-pause");
+    const buttons = document.querySelectorAll("button");
     const songsNavLink = document.getElementById("songs-nav-link");
     const backgroundVideos = JSON.parse(document.getElementById("background-video-playlist").textContent);
     const backgroundVideoBaseUrl = new URL("{% static 'videos/' %}", window.location.origin + "/").href;
@@ -204,6 +205,7 @@
     let rafId = null;
     let activeLine = -1;
     let isPaused = false;
+    let midiProcessing = false;
     let queueMode = false;
     let busy = false;
     let queueRequestPending = false;
@@ -259,8 +261,16 @@
         }
     }
 
+    function updateButtonStates() {
+        const loading = /^loading\b/i.test(statusEl.textContent.trim());
+        buttons.forEach(button => {
+            button.disabled = midiProcessing || loading;
+        });
+    }
+
     function setStatus(msg) {
         statusEl.textContent = msg;
+        updateButtonStates();
     }
 
     function renderQueue(queue) {
@@ -318,8 +328,8 @@
     }
 
     async function startQueue() {
-        setStatus("Loading...");
         if (busy || queueMode) return;
+        setStatus("Loading...");
         queueRequestPending = true;
         updateSongsTarget();
         busy = true;
@@ -333,6 +343,9 @@
             reservedPlaybackRequested = true;
             updateSongsTarget();
             await playQueueFrom(queue);
+        } catch (err) {
+            console.error("Failed to start reserved queue:", err);
+            setStatus("Unable to load reserved songs.");
         } finally {
             queueRequestPending = false;
             busy = false;
@@ -348,6 +361,9 @@
             cancelAnimationFrame(rafId);
             const remaining = await removeHead();
             await playQueueFrom(remaining);
+        } catch (err) {
+            console.error("Failed to advance reserved queue:", err);
+            setStatus("Unable to advance to the next song.");
         } finally {
             busy = false;
         }
@@ -370,6 +386,7 @@
     }
 
     function nextSong() {
+        if (busy) return;
         setStatus("Loading...");
         if (!queueMode) {
             setStatus("Nothing from the reserved list is playing.");
@@ -388,6 +405,8 @@
 
     async function playSong(filename, fromQueue = false) {
         queueMode = fromQueue;
+        midiProcessing = true;
+        updateButtonStates();
         try {
             const response = await fetch("/api/play/" + encodeURIComponent(filename) + "/");
             if (!response.ok) throw new Error("HTTP " + response.status);
@@ -402,6 +421,9 @@
         } catch (err) {
             console.error("playSong failed for", filename, err);
             return false;
+        } finally {
+            midiProcessing = false;
+            updateButtonStates();
         }
     }
 
