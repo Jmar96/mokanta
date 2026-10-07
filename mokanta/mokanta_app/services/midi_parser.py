@@ -39,6 +39,7 @@ _WATERMARK_KEYWORDS = (
     'remixed by',
     'toto',
     '{',
+    'V.Saturno',
 )
 
 
