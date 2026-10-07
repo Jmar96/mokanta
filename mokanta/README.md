@@ -80,6 +80,14 @@ mokanta/
 - FluidSynth
 - HTML, CSS, JavaScript
 
+## Logs
+
+Django and application logs are written to `logs/` in this project directory.
+Request logs include successful responses and report 4xx responses as warnings
+and 5xx responses as errors. A daily file is named
+`mokanta_django_log_yyyymmdd_hhmmss.log`; later records on the same date append
+to that date's existing file. Dates follow the configured Django timezone.
+
 ## Installation
 
 ```bash

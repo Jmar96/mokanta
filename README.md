@@ -312,7 +312,7 @@ Mokanta is a prototype created for educational and development purposes and is *
 
 #### MOBILE & WEB
 - [DONE] WAV Auto delete once done playing/singing
-- add loggers to detect successfuls and errors
+- [DONE] add loggers to detect successes and errors
 - some lyrics are doubled/tripled (maybe it's the midi file)
 
 #### MOBILE
