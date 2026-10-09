@@ -314,7 +314,7 @@ Mokanta is a prototype created for educational and development purposes and is *
 #### MOBILE & WEB
 - [DONE] WAV Auto delete once done playing/singing
 - [DONE] add loggers to detect successes and errors
-- some lyrics are doubled/tripled (maybe it's the midi file)
+- [DONE] there's a midi files that have too long silence at the end, cut it if there's 15 seconds silence at the end of the song.
 
 #### MOBILE
 - 
@@ -331,3 +331,4 @@ Mokanta is a prototype created for educational and development purposes and is *
 
 ### Bugs:
 - web demo | after clicking the next button and there's no reserved songs and Pause and Resume is clicked, it suddenly played the previous song (maybe need to add Stop Button), don't know exactly what happen as it suddenly happen.
+- some lyrics are doubled/tripled (maybe it's the midi file)

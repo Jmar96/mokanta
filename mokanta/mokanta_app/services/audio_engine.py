@@ -44,6 +44,10 @@ def play_midi(
     vol_gain=2.0,
     layered=False,
     drum_weight=1.0,
+    trim_silence=True,
+    silence_seconds=15,
+    silence_threshold_db=-50,
+    tail_seconds=1.0,
 ):
     """
     Convert MIDI/KAR to WAV. Returns the final filename only (file is in media/).
@@ -52,6 +56,12 @@ def play_midi(
         (GeneralUser-GS first, drum.sf2 last so its drums override).
     layered=True: TWO renders (one per SoundFont), mixed together with ffmpeg.
         The sum is louder, so consider vol_gain around 1.5.
+
+    trim_silence=True: cut the song at the first stretch of `silence_seconds`
+        (default 15s) of silence, so MIDI files that keep "running" long after
+        the music has ended don't hang. `tail_seconds` of that silence is kept
+        so the last note's reverb isn't chopped. `silence_threshold_db` is how
+        quiet counts as "silence" (-50 dB is a safe default for FluidSynth).
 
     Intermediate WAVs are always deleted; only the final WAV is kept.
     """
@@ -95,6 +105,15 @@ def play_midi(
 
             inputs = [raw_wav]
             graph = "[0:a]anull"
+
+        if trim_silence:
+            # stop_periods=1 -> end the audio at the FIRST silence lasting
+            # stop_duration seconds (keeps stop_silence seconds of it).
+            # Done before the gain so the threshold is measured on the raw mix.
+            graph += (
+                f",silenceremove=stop_periods=1:stop_duration={silence_seconds}"
+                f":stop_threshold={silence_threshold_db}dB:stop_silence={tail_seconds}"
+            )
 
         if volume_boost:
             # alimiter prevents harsh clipping after the gain
