@@ -45,7 +45,7 @@ def play_midi(
     layered=False,
     drum_weight=1.0,
     trim_silence=True,
-    silence_seconds=15,
+    silence_seconds=10,
     silence_threshold_db=-50,
     tail_seconds=1.0,
 ):
