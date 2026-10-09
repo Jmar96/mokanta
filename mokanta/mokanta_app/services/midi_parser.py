@@ -41,7 +41,6 @@ _WATERMARK_KEYWORDS = (
     '{',
     'V.Saturno',
     'raymond lorica',
-    '.r..f'
 )
 
 
