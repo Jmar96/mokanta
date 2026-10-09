@@ -325,6 +325,7 @@ Mokanta is a prototype created for educational and development purposes and is *
 - [DONE] Add stop button, 
 - add backgound music for the score
 - [DONE] adjust score 70 is the lowest
+- [DONE] Web Demo Player allows one active player page across tabs and devices; other attempts are redirected to an unavailable message. Locks release on close or expire after missed heartbeats.
 
 
 ### Bugs:

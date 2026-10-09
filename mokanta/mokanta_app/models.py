@@ -22,6 +22,12 @@ class User(AbstractUser):
         return self.username
 
 
+class PlayerPageLock(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    token = models.UUIDField()
+    heartbeat_at = models.DateTimeField()
+
+
 @receiver(user_logged_in)
 def update_last_login_date(sender, user, request, **kwargs):
     """Runs every time login(request, user) succeeds."""

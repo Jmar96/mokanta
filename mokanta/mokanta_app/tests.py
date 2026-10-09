@@ -1,11 +1,14 @@
 from django.contrib.auth import get_user_model
 from django.conf import settings
+from django.utils import timezone
 from django.test import TestCase
 from django.test import override_settings
 from django.urls import reverse
+from datetime import timedelta
 from pathlib import Path
 import tempfile
 from mokanta_app.database import get_reserved_songs, remove_all_reserved
+from mokanta_app.models import PlayerPageLock
 
 
 class KaraokePageTests(TestCase):
@@ -52,6 +55,18 @@ class KaraokePageTests(TestCase):
 		self.assertContains(response, 'id="background-video-playlist"')
 		self.assertContains(response, "10 * 60 * 1000")
 		self.assertContains(response, 'bgVideo.addEventListener("pause", pauseBackgroundVideoTimer)')
+		self.assertContains(response, "acquirePlayerPageLock()")
+		self.assertContains(response, 'class="player-checking"')
+		self.assertContains(response, 'id="player-lock-checking"')
+		self.assertContains(response, "createPlayerLockToken()")
+		self.assertNotContains(response, "crypto.randomUUID()")
+
+	def test_demo_player_route_renders_lock_check(self):
+		response = self.client.get(reverse("demo_player"))
+
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, 'id="player-lock-checking"')
+		self.assertContains(response, "acquirePlayerPageLock()")
 
 	def test_songs_page_loads_reserved_queue(self):
 		response = self.client.get(reverse("karaoke_songs"))
@@ -61,6 +76,70 @@ class KaraokePageTests(TestCase):
 		self.assertContains(response, 'id="reserved_songs"')
 		self.assertContains(response, 'fetch("/api/reserved/")')
 		self.assertContains(response, 'aria-current="page">Songs</a>')
+
+
+class PlayerPageLockTests(TestCase):
+	def test_only_one_page_token_can_acquire_the_lock(self):
+		first_token = "01234567-89ab-cdef-0123-456789abcdef"
+		second_token = "11234567-89ab-cdef-0123-456789abcdef"
+
+		first_response = self.client.post(
+			reverse("acquire_player_lock"),
+			{"token": first_token},
+		)
+		second_response = self.client.post(
+			reverse("acquire_player_lock"),
+			{"token": second_token},
+		)
+
+		self.assertEqual(first_response.status_code, 200)
+		self.assertTrue(first_response.json()["available"])
+		self.assertEqual(second_response.status_code, 409)
+		self.assertFalse(second_response.json()["available"])
+
+	def test_owner_can_heartbeat_and_release_the_lock(self):
+		token = "01234567-89ab-cdef-0123-456789abcdef"
+		self.client.post(reverse("acquire_player_lock"), {"token": token})
+
+		heartbeat = self.client.post(reverse("heartbeat_player_lock"), {"token": token})
+		release = self.client.post(reverse("release_player_lock"), {"token": token})
+
+		self.assertEqual(heartbeat.status_code, 200)
+		self.assertTrue(heartbeat.json()["active"])
+		self.assertTrue(release.json()["released"])
+		self.assertFalse(PlayerPageLock.objects.exists())
+
+	def test_another_page_cannot_release_the_active_lock(self):
+		owner_token = "01234567-89ab-cdef-0123-456789abcdef"
+		other_token = "11234567-89ab-cdef-0123-456789abcdef"
+		self.client.post(reverse("acquire_player_lock"), {"token": owner_token})
+
+		response = self.client.post(reverse("release_player_lock"), {"token": other_token})
+
+		self.assertFalse(response.json()["released"])
+		self.assertEqual(str(PlayerPageLock.objects.get(pk=1).token), owner_token)
+
+	def test_expired_player_lock_can_be_acquired_by_another_page(self):
+		first_token = "01234567-89ab-cdef-0123-456789abcdef"
+		second_token = "11234567-89ab-cdef-0123-456789abcdef"
+		PlayerPageLock.objects.create(
+			pk=1,
+			token=first_token,
+			heartbeat_at=timezone.now() - timedelta(seconds=21),
+		)
+
+		response = self.client.post(reverse("acquire_player_lock"), {"token": second_token})
+
+		self.assertEqual(response.status_code, 200)
+		self.assertTrue(response.json()["available"])
+		self.assertEqual(str(PlayerPageLock.objects.get(pk=1).token), second_token)
+
+	def test_unavailable_page_explains_player_is_in_use(self):
+		response = self.client.get(reverse("player_unavailable"))
+
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, "Player is currently in use")
+		self.assertContains(response, "another tab or on another device")
 
 
 class DemoSongListTests(TestCase):

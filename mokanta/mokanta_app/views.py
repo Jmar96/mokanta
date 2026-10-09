@@ -1,18 +1,26 @@
 # mokanta_app/views.py
 import os
 from pathlib import Path
+from datetime import timedelta
+from uuid import UUID
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.conf import settings
 from django.core.paginator import Paginator
+from django.http import JsonResponse
 from django.shortcuts import render, redirect, HttpResponse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from mokanta_app.database import get_song_list
+from .models import PlayerPageLock
 from .forms import RegisterForm
+
+PLAYER_LOCK_ID = 1
+PLAYER_LOCK_TIMEOUT = timedelta(seconds=20)
 
 
 # Create your views here.
@@ -26,6 +34,65 @@ def _get_background_videos():
         (path.name for path in video_directory.glob("*.mp4")),
         key=str.casefold,
     )
+
+
+def _player_lock_token(request):
+    try:
+        return UUID(request.POST.get("token", ""))
+    except (ValueError, AttributeError):
+        return None
+
+
+@require_POST
+def acquire_player_lock(request):
+    token = _player_lock_token(request)
+    if token is None:
+        return JsonResponse({"available": False, "error": "Invalid player token."}, status=400)
+
+    now = timezone.now()
+    lock, created = PlayerPageLock.objects.get_or_create(
+        pk=PLAYER_LOCK_ID,
+        defaults={"token": token, "heartbeat_at": now},
+    )
+    if created or lock.token == token:
+        PlayerPageLock.objects.filter(pk=PLAYER_LOCK_ID, token=token).update(heartbeat_at=now)
+        return JsonResponse({"available": True})
+
+    acquired = PlayerPageLock.objects.filter(
+        pk=PLAYER_LOCK_ID,
+        token=lock.token,
+        heartbeat_at__lt=now - PLAYER_LOCK_TIMEOUT,
+    ).update(token=token, heartbeat_at=now)
+    return JsonResponse(
+        {"available": bool(acquired)},
+        status=200 if acquired else 409,
+    )
+
+
+@require_POST
+def heartbeat_player_lock(request):
+    token = _player_lock_token(request)
+    if token is None:
+        return JsonResponse({"active": False, "error": "Invalid player token."}, status=400)
+
+    updated = PlayerPageLock.objects.filter(pk=PLAYER_LOCK_ID, token=token).update(
+        heartbeat_at=timezone.now(),
+    )
+    return JsonResponse({"active": bool(updated)}, status=200 if updated else 409)
+
+
+@require_POST
+def release_player_lock(request):
+    token = _player_lock_token(request)
+    if token is None:
+        return JsonResponse({"released": False, "error": "Invalid player token."}, status=400)
+
+    deleted, _ = PlayerPageLock.objects.filter(pk=PLAYER_LOCK_ID, token=token).delete()
+    return JsonResponse({"released": bool(deleted)})
+
+
+def player_unavailable_view(request):
+    return render(request, "player_unavailable.html")
 
 
 @login_required

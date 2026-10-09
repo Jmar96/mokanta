@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Player unavailable | MOKANTA</title>
+    <style>
+        body {
+            align-items: center;
+            background: #101827;
+            color: #f7f8fa;
+            display: flex;
+            font-family: Arial, sans-serif;
+            justify-content: center;
+            margin: 0;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        main {
+            max-width: 34rem;
+            padding: 2rem;
+        }
+
+        a {
+            color: #77d7c8;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>MOKANTA Karaoke Player is currently in use</h1>
+        <p>The Karaoke player is active in another tab or on another device. Close the active player page before opening it here.</p>
+        <p>If the other page was closed unexpectedly, the player will become available automatically after its connection expires.</p>
+        <a href="{% url 'demo_player' %}">Try opening the player again</a>
+    </main>
+</body>
+</html>
