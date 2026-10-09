@@ -191,9 +191,9 @@ button {
     /* Lyric overlay: shrink to match the smaller stage height. */
     #lyrics {
         padding: 8px 14px;
-        font-size: 45px;
+        font-size: 72px;
         line-height: 1.35;
-        height: 200px;
+        height: 400px;
     }
 
     /* Queue controls + list: keep compact, scroll internally instead
