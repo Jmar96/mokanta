@@ -6,7 +6,7 @@ from pathlib import Path
 from mokanta_app.services.env_vars import FLUIDSYNTH_EXE, FFMPEG_EXE
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
-SERVICES_DIR = BASE_DIR / "mokanta_app" / "services"
+SERVICES_DIR = BASE_DIR / "mokanta_app" / "services" / "sound_fonts"
 MEDIA_DIR = BASE_DIR / "media"
 
 # Same sample rate for every render so multiple WAVs line up exactly
@@ -55,8 +55,9 @@ def play_midi(
 
     Intermediate WAVs are always deleted; only the final WAV is kept.
     """
-    soundfont = Path(soundfont) if soundfont else SERVICES_DIR / "GeneralUser-GS.sf2"
+    soundfont = Path(soundfont) if soundfont else SERVICES_DIR / "Dream_SAM2634_ver_2.1.sf2"
     drum_sf = Path(drum_sf) if drum_sf else SERVICES_DIR / "drum.sf2"
+    # print(f"Rendering {file_path} with soundfont={soundfont}, drum_sf={drum_sf}, layered={layered}")
 
     for sf in (soundfont, drum_sf):
         if not sf.exists():
