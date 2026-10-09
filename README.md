@@ -299,6 +299,7 @@ Each part of the project has its own README with more details:
 - FluidSynth releases: https://github.com/FluidSynth/fluidsynth/releases
 - ffmpeg: https://ffmpeg.org/download.html
 - ffmpeg setup tutorial: https://www.youtube.com/watch?v=K7znsMo_48I
+- Soundfont collection from FB post: https://www.mediafire.com/folder/vkxpiquo5m725/Soundfont+Collection?fbclid=IwZXh0bgNhZW0CMTAAcGRvZgFicmlkETF3RTdVRDBwOG5GTUM1WHpPc3J0YwZhcHBfaWQQMjIyMDM5MTc4ODIwMDg5MgABHgtkkRC3nsrvAyaPNh-xc6VGi6Ddl5I9tlYTpW3qJ51vzeTCeUXnXnD3j03M_aem_ya2KvrXsEVtekPk9W_Le_w
 
 ---
 

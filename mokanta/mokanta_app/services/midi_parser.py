@@ -40,6 +40,7 @@ _WATERMARK_KEYWORDS = (
     'toto',
     '{',
     'V.Saturno',
+    'raymond lorica',
 )
 
 
