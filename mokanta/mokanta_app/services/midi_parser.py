@@ -42,6 +42,7 @@ _WATERMARK_KEYWORDS = (
     'V.Saturno',
     'raymond lorica',
     'xfhd',
+    'by fred',
 )
 
 
