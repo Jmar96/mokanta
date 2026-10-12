@@ -102,6 +102,10 @@
             margin-top: 1px;
             margin-bottom: 20px;
         }
+
+        .search_song {
+            font-size: 16px;
+        }
     }
 
     /* table design */
@@ -201,7 +205,7 @@
     <div class="menu">
         <form method="get" action="" style="display:flex;">
             <label for="q" style="margin-right:6px;">Search:</label>
-            <input type="text" id="q" name="q" value="{{ query }}" placeholder="e.g. Maroon 5">
+            <input class="search_song" type="text" id="q" name="q" value="{{ query }}" placeholder="e.g. Maroon 5">
             <button type="submit">&#x1F50D;</button>
         </form>
     </div>
@@ -211,7 +215,7 @@
             <table>
                 <thead>
                     <tr>
-                        <th>Number</th>
+                        <!-- <th>Number</th> -->
                         <th>Song</th>
                         <th>Action</th>
                     </tr>
@@ -219,7 +223,7 @@
                 <tbody>
                     {% for key, filename in page_obj %}
                     <tr>
-                        <td>{{ key }}</td>
+                        <!-- <td>{{ key }}</td> -->
                         <td>{{ filename|slice:":-4" }}</td>
                         <td>
                             <button class="btn btn-default reserve-song"

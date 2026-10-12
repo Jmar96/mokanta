@@ -122,6 +122,11 @@
         .main, .right { padding: 12px; }
         .right { margin-bottom: 8px; }
         th, td { padding: 7px 6px; }
+        
+
+        .search_song {
+            font-size: 16px;
+        }
     }
 </style>
 
@@ -142,7 +147,7 @@
         <div class="menu">
             <form method="get" action="" style="display:flex;">
                 <label for="q" style="margin-right:6px;">Search:</label>
-                <input type="text" id="q" name="q" value="{{ query }}" placeholder="e.g. Maroon 5">
+                <input class="search_song" type="text" id="q" name="q" value="{{ query }}" placeholder="e.g. Maroon 5">
                 <button type="submit" aria-label="Search">&#x1F50D;</button>
             </form>
         </div>
@@ -150,11 +155,17 @@
         <div class="main">
             <div class="song_l">
                 <table>
-                    <thead><tr><th>Number</th><th>Song</th><th>Action</th></tr></thead>
+                    <thead>
+                        <tr>
+                            <!-- <th>Number</th> -->
+                            <th>Song</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
                     <tbody>
                         {% for key, filename in page_obj %}
                         <tr>
-                            <td>{{ key }}</td>
+                            <!-- <td>{{ key }}</td> -->
                             <td>{{ filename|slice:":-4" }}</td>
                             <td><button class="btn btn-default" onclick="reserveSong('{{ key }}','{{ filename|escapejs }}','{{ user.username|escapejs }}')">Reserve</button></td>
                         </tr>
